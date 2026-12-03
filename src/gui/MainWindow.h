@@ -13,6 +13,7 @@
 #include "MazeWidget.h"
 #include "ControlPanel.h"
 #include "ResultsPanel.h"
+#include "AlgorithmGuidePanel.h"
 
 #include "panels/ComparisonPanel.h"
 #include "panels/GraphPanel.h"
@@ -77,6 +78,7 @@ private:
     GraphPanel *graphPanel;
     HistoryPanel *historyPanel;
     StatisticsPanel *statisticsPanel;
+    AlgorithmGuidePanel *algorithmGuidePanel;
 
     void setupUi();
     void loadPreset(int presetIndex);

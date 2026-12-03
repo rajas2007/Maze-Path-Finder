@@ -64,6 +64,10 @@ if(Qt6_FOUND OR Qt5_FOUND)
         src/gui/ControlPanel.cpp
         src/gui/ResultsPanel.h
         src/gui/ResultsPanel.cpp
+        src/gui/AlgorithmGuideData.h
+        src/gui/AlgorithmGuideData.cpp
+        src/gui/AlgorithmGuidePanel.h
+        src/gui/AlgorithmGuidePanel.cpp
         src/gui/panels/ComparisonPanel.h
         src/gui/panels/ComparisonPanel.cpp
         src/gui/panels/GraphPanel.h

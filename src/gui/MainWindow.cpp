@@ -179,6 +179,10 @@ void MainWindow::setupUi()
     statisticsPanel = new StatisticsPanel(tabWidget);
     tabWidget->addTab(statisticsPanel, "Complexity");
 
+    // Tab 5: Algorithm Guide ("Learn")
+    algorithmGuidePanel = new AlgorithmGuidePanel(tabWidget);
+    tabWidget->addTab(algorithmGuidePanel, "Learn");
+
     bodyLayout->addWidget(tabWidget, 1);
     rootLayout->addWidget(bodyWidget, 1);
     setCentralWidget(centralWidget);
@@ -203,6 +207,11 @@ void MainWindow::setupUi()
     connect(miniMazeWidget, &MazeWidget::cellClicked, this, &MainWindow::onCellClicked);
     connect(comparisonPanel, &ComparisonPanel::showRouteRequested, this, &MainWindow::onShowRouteFromComparison);
     connect(comparisonPanel, &ComparisonPanel::previewRouteRequested, this, &MainWindow::onPreviewRouteFromComparison);
+    connect(comparisonPanel, &ComparisonPanel::learnAlgorithmRequested, this,
+            [this](AlgorithmType algo) {
+                tabWidget->setCurrentWidget(algorithmGuidePanel);
+                algorithmGuidePanel->showAlgorithm(algo);
+            });
     connect(historyPanel, &HistoryPanel::replayRouteRequested, this, &MainWindow::onReplayRouteFromHistory);
 }
 
@@ -388,6 +397,11 @@ void MainWindow::onWorkspaceTabChanged(int index)
     bool showMini = (index != 0);
     miniMazeCard->setVisible(showMini);
     controlPanel->setCompactMode(showMini);
+
+    if (tabWidget->widget(index) == algorithmGuidePanel)
+    {
+        algorithmGuidePanel->showAlgorithm(controlPanel->getSelectedAlgorithm());
+    }
 }
 
 void MainWindow::onRunRequested()

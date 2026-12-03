@@ -18,6 +18,11 @@ ComparisonPanel::ComparisonPanel(QWidget *parent)
     headerRow->addWidget(headerLabel);
     headerRow->addStretch();
 
+    btnLearnSelected = new QPushButton("Learn This Algorithm", this);
+    btnLearnSelected->setEnabled(false);
+    btnLearnSelected->setCursor(Qt::PointingHandCursor);
+    headerRow->addWidget(btnLearnSelected);
+
     btnShowSelected = new QPushButton("View Selected Route on Maze", this);
     btnShowSelected->setProperty("variant", "primary");
     btnShowSelected->setEnabled(false);
@@ -54,6 +59,7 @@ ComparisonPanel::ComparisonPanel(QWidget *parent)
     summaryLabel->setProperty("role", "infoCard");
     mainLayout->addWidget(summaryLabel);
 
+    connect(btnLearnSelected, &QPushButton::clicked, this, &ComparisonPanel::onLearnSelectedClicked);
     connect(btnShowSelected, &QPushButton::clicked, this, &ComparisonPanel::onShowSelectedClicked);
     connect(table, &QTableWidget::cellClicked, this, &ComparisonPanel::onRowClicked);
     connect(table, &QTableWidget::cellDoubleClicked, this, &ComparisonPanel::onRowDoubleClicked);
@@ -164,6 +170,15 @@ void ComparisonPanel::onShowSelectedClicked()
     }
 }
 
+void ComparisonPanel::onLearnSelectedClicked()
+{
+    int row = table->currentRow();
+    if (row >= 0 && row < static_cast<int>(results.size()))
+    {
+        emit learnAlgorithmRequested(results[row].algorithm);
+    }
+}
+
 void ComparisonPanel::onRowClicked(int row, int /*column*/)
 {
     if (row >= 0 && row < static_cast<int>(results.size()))
@@ -187,7 +202,8 @@ void ComparisonPanel::onRowDoubleClicked(int row, int /*column*/)
 void ComparisonPanel::onSelectionChanged()
 {
     int row = table->currentRow();
-    bool canShow = (row >= 0 && row < static_cast<int>(results.size()) &&
-                    results[row].found && !results[row].path.empty());
+    bool hasValidRow = (row >= 0 && row < static_cast<int>(results.size()));
+    bool canShow = (hasValidRow && results[row].found && !results[row].path.empty());
+    btnLearnSelected->setEnabled(hasValidRow);
     btnShowSelected->setEnabled(canShow);
 }
