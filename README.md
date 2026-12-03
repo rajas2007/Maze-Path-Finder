@@ -1,55 +1,56 @@
 # Maze Path Finder & Rescue Planning System (V2)
 
-A Data Structures and Algorithms (DSA) desktop application developed in modern **C++ (C++17)** and **Qt6 Widgets**, modeling a maze as a graph to demonstrate fundamental data structures, graph traversals, shortest-path algorithms, hashing, tree lookups, and divide-and-conquer sorting through an interactive, visual interface.
+A Data Structures and Algorithms (DSA) desktop and CLI application developed in modern **C++17** and **Qt Widgets (Qt 5.15.2 / Qt6)**, modeling a 2D weighted terrain maze as a 4-directional graph to demonstrate **8 path-finding algorithms** and core data structures through an interactive visual studio.
 
 ---
 
 ## 📌 Project Overview
 
-**Maze Path Finder & Rescue Planning System V2** transforms a terminal-based coursework application into a desktop application. It preserves all coursework DSA implementations in pure C++, separating core data structures and graph algorithms from presentation, and connects them to a desktop GUI that animates and inspects algorithm execution in real time.
+**Maze Path Finder & Rescue Planning System V2** decouples all pure C++17 graph modeling, path-finding algorithms, and data structures (`core_lib`) from the Qt desktop GUI (`maze_gui`) and terminal CLI (`maze_cli`).
 
-### Core DSA Topics Demonstrated:
-* **2D Grid & Graph Modeling**: Converts grid terrain into a 4-directional Adjacency List.
-* **Breadth-First Search (BFS)**: Unweighted shortest-path algorithm ($O(V + E)$) using a FIFO queue to minimize hop count.
-* **Dijkstra's Algorithm**: Weighted minimum-cost routing ($O((V + E) \log V)$) using a priority queue (min-heap) to navigate varied movement costs (normal = 1, difficult = 2, hazard = 5).
-* **Depth-First Search (DFS)**: Recursive exploration with backtracking ($O(V + E)$).
-* **Route History (Singly Linked List)**: Dynamic node-based history tracking with deep-copy and cleanup semantics.
-* **Route Search via Hash Table**: Fixed 10-slot hash table ($Key \pmod{10}$) with linear probing collision resolution.
-* **Route Search via Binary Search Tree (BST)**: Dynamic tree structured by route ID with in-order traversal and search path highlighting.
-* **Route Sorting (Merge Sort & Quick Sort)**: Coursework Merge Sort ($O(n \log n)$ by total cost) and Quick Sort (average $O(n \log n)$ by moves).
+### Path-Finding Algorithms (8 Implemented):
+1. **Breadth-First Search (`BFS`)** — Unweighted shortest path ($O(V + E)$) using a FIFO queue to minimize move count.
+2. **Dijkstra's Algorithm (`Dijkstra`)** — Weighted minimum-cost routing ($O((V + E) \log V)$) using a min-heap priority queue across terrain weights (normal = 1, difficult = 2, hazard = 5).
+3. **Depth-First Search (`DFS`)** — Recursive exploration with backtracking ($O(V + E)$).
+4. **A\* Search (`A*`)** — Informed minimum-cost routing ($f = g + h$) using terrain cost $g$ and admissible Manhattan heuristic $h$.
+5. **Greedy Best-First Search (`Greedy Best-First`)** — Heuristic-only search (`priority = h`) expanding cells closest to the destination.
+6. **Bellman-Ford (`Bellman-Ford`)** — Relaxes all directed edges up to $V - 1$ passes ($O(V \cdot E)$), stopping early when no distance improves.
+7. **Iterative Deepening DFS (`IDDFS`)** — Increases the depth limit each round, revisiting a cell within a round only if reached at a strictly smaller depth, stopping when no deeper frontier is possible; matches BFS minimum move count.
+8. **Bidirectional BFS (`Bidirectional BFS`)** — Expands level by level from both Source and Destination, finishing the current level before choosing the optimal meeting cell; matches BFS minimum move count.
+
+### Supporting Data Structures (`core_lib`):
+* **2D Grid & Graph (`Maze`, `Graph`)**: Converts grid terrain into a 4-directional adjacency list with safe rebuilds.
+* **Route History (`RouteHistory`)**: Singly linked list with deep-copy and cleanup semantics (Rule of Three).
+* **Route Sorting (`RouteSorter`)**: Custom **Merge Sort** ($O(N \log N)$ by total cost) and **Quick Sort** (average $O(N \log N)$ by move count).
+* **CLI Auxiliary Indices (`RouteHash`, `RouteBST`)**: 10-slot linear-probing hash table and route-ID Binary Search Tree preserved for the terminal CLI and unit test suite.
 
 ---
 
 ## 🏗️ Architecture
 
-The system decouples the algorithm/data layer from the GUI:
-
 ```
 +---------------------------------------------------------------------------+
-|                          Qt6 Desktop GUI Layer                            |
-|  MainWindow | MazeWidget | ControlPanel | ResultsPanel | DSA Tab Panels   |
+|                         Qt Widgets Desktop GUI                            |
+|  MainWindow | MazeWidget | ControlPanel | ResultsPanel | 5 Workspace Tabs |
 +-------------------------------------+-------------------------------------+
                                       |
-                              (Events / Calls)
+                           (Structured API Calls)
                                       v
 +---------------------------------------------------------------------------+
-|                              C++ Core Library                             |
+|                              C++17 core_lib                               |
 |  Maze            - 2D grid, terrain costs, boundary checks, cell markers   |
-|  Graph           - Adjacency list, safe rebuild, neighbor queries         |
-|  Algorithms      - DFS, BFS, Dijkstra returning structured results/events |
+|  Graph           - Adjacency list + 8 algorithms returning events/results  |
 |  RouteHistory    - Singly linked list with node cleanup and snapshots     |
-|  RouteHash       - 10-slot hash table with linear probing and probing info|
-|  RouteBST        - Binary search tree with node hierarchy and search path |
 |  RouteSorter     - Custom Merge Sort (by cost) & Quick Sort (by moves)    |
+|  RouteHash / BST - Linear-probing hash table & BST (CLI + unit tests)     |
 +---------------------------------------------------------------------------+
 ```
 
 ### Decoupling Rules Enforced:
-1. **Zero GUI Dependencies in Core**: The `core_lib` target compiles completely independently of Qt.
-2. **Typed Structured Results**: Algorithms return `AlgorithmResult` structs containing path vectors, visited orders, move counts, costs, and typed `AlgorithmEvent` sequences.
-3. **No Console Parsing**: The GUI interacts purely with typed C++ APIs.
-4. **Clean Result State**: Every algorithm execution resets previous routes and costs to avoid stale data.
-5. **Safe Memory Management**: All dynamic node-owning classes (`RouteHistory`, `RouteBST`) implement proper destructors and deep copy semantics (Rule of Three).
+1. **Zero GUI Dependencies in Core**: `core_lib` compiles independently of Qt.
+2. **Typed Structured Results**: All 8 algorithms return `AlgorithmResult` structs with `path`, `visitedOrder`, `moves`, `totalCost`, `exploredCount`, and step-by-step `AlgorithmEvent` sequences.
+3. **Uniform Edge-Case Handling**: Walls, unreachable destinations, `source == destination` (0 moves, cost 0), and walkable checkpoints (`CellType::Checkpoint`) are handled consistently across every algorithm.
+4. **Safe Memory Management**: Dynamic node-owning classes (`RouteHistory`, `RouteBST`) implement clean destructors and deep-copy semantics.
 
 ---
 
@@ -57,133 +58,86 @@ The system decouples the algorithm/data layer from the GUI:
 
 | Cell Value | Type | Movement Cost | Visual Treatment | Meaning |
 |:---:|:---|:---:|:---|:---|
-| `0` | Normal Path | 1 | Light gray/ivory cell | Walkable normal terrain |
-| `1` | Wall | Impassable | Dark charcoal `#` | Impassable obstacle |
+| `0` | Normal Path | 1 | Slate tile with vertex ID | Walkable normal terrain |
+| `1` | Wall | Impassable | Hatched slate block `#` | Impassable obstacle |
 | `2` | Source (`S`) | 1 | Emerald green circular badge | Starting position |
 | `3` | Destination (`D`) | 1 | Crimson red circular badge | Goal / Target location |
-| `4` | Checkpoint (`C`) | 1 | Deep blue square badge | Waypoint / Rescue point |
-| `6` | Difficult Terrain | 2 | Amber cell with `$2` | Rough terrain (2x move penalty) |
-| `7` | Hazardous Terrain | 5 | Coral red cell with `$5` | High-risk hazard (5x move penalty) |
+| `4` | Checkpoint (`C`) | 1 | Cyan circular pill | Waypoint / Rescue point |
+| `6` | Difficult Terrain | 2 | Amber tile (`2 / Cost 2`) | Rough terrain (2x move penalty) |
+| `7` | Hazardous Terrain | 5 | Crimson tile (`5 / Cost 5`) | High-risk hazard (5x move penalty) |
 
 ---
 
-## ⚙️ Features & DSA Panels
+## ⚙️ Desktop GUI Features
 
-### 1. Interactive Maze Canvas (`MazeWidget`)
-* Renders the 2D grid with distinct colors, cell boundaries, and legible symbols.
-* Distinguishes **unvisited cells**, **visited/explored cells** (soft cyan), **current exploration frontier** (gold border highlight), and **final reconstructed route** (bold emerald green overlay with route path polyline).
-* Interactive cell clicking: Click any cell on the maze to immediately view its vertex ID, coordinate, terrain, entry cost, and connected neighbors in the Graph panel.
+### Two-Zone Pathfinding Studio Layout (`MainWindow`)
+* **Left Control Rail (`ControlPanel` + Side Maze Preview)**:
+  * **Algorithm Selector**: Direct 4×2 selectable button grid for all 8 algorithms (no dropdown).
+  * **Maze Presets**: *Sample 7×7 Maze*, *Cost Challenge 7×7*, *Open 8×8 Grid*, and *Unsolvable Maze*.
+  * **Playback Controls**: `Run Instant`, `Animate` (non-blocking `QTimer`), `Step`, `Pause`, `Stop`, `Reset Board`, and speed slider (`10–300 ms/step`).
+  * **Route Storage**: `Save Route to History`.
+  * **Adaptive Compact Mode**: When switching away from the `Maze` tab, Algorithm and Playback shrink into compact single-row controls and a live synchronized **Maze Preview** appears below them on the left rail.
 
-### 2. Playback & Algorithm Controls (`ControlPanel`)
-* **Algorithm Selector**: Switch between BFS, Dijkstra, and DFS.
-* **Execution Modes**:
-  * `Run (Instant)`: Computes and displays results immediately.
-  * `Animate`: Plays back step-by-step exploration using a non-blocking `QTimer`.
-  * `Step`: Advances the algorithm event queue by a single step.
-  * `Pause`, `Stop`, `Reset`: Full playback lifecycle management.
-* **Speed Slider**: Real-time adjustment from 10 ms to 300 ms per step.
-* **Maze Presets**:
-  * *Sample 7×7 Maze (Coursework Baseline)*
-  * *Cost Challenge 7×7 (Demonstrates Dijkstra detouring around high-cost hazards)*
-  * *Open 8×8 Grid (Multiple open paths)*
-  * *Unsolvable Maze (No path demonstration with clean error reporting)*
-
-### 3. BFS vs. Dijkstra Comparison Panel (`ComparisonPanel`)
-* Runs BFS and Dijkstra on the identical maze configuration.
-* Displays a comparison table with Moves, Total Cost, Explored Cells, and Strategy.
-* Sample maze baseline verification:
-  * **BFS**: 12 moves, total cost 20 (minimizes edge count).
-  * **Dijkstra**: 16 moves, total cost 18 (minimizes weighted terrain cost).
-* Explains why the route with fewer moves is not necessarily the lowest cost.
-* One-click route overlay buttons to preview either path directly on the canvas.
-
-### 4. Graph & Adjacency List Panel (`GraphPanel`)
-* **Vertex Inspector**: Select any vertex to inspect its coordinates, terrain, entry cost, and its exact outgoing edges and neighbor costs.
-* **Full Adjacency List**: Searchable table displaying every vertex $0 \dots V-1$, degree, and connected adjacent vertices.
-
-### 5. Route History Panel (`HistoryPanel`)
-* Displays routes saved into the custom **Singly Linked List**.
-* Displays a visual pointer chain diagram: `HEAD -> [Node 1] ---> [Node 2] ---> NULL`.
-* Complete table showing Route ID, Algorithm, Moves, Cost, and Vertex traversal sequence.
-* Button to overlay any historical route onto the maze canvas.
-
-### 6. Hash Table Panel (`HashTablePanel`)
-* Displays the fixed **10-slot hash table** ($Key \pmod{10}$) with linear probing.
-* Table shows Slot Index, State (Occupied/Empty), Route ID, Algorithm, Stored Cost, Expected Slot, and Collision Probing Status.
-* **Interactive Search**: Enter any Route ID to test linear probing lookup, reporting slot index and probe count.
-* Capacity indicator: Displays percentage occupancy and handles table-full conditions gracefully.
-
-### 7. Binary Search Tree Panel (`BSTPanel`)
-* Custom canvas rendering the hierarchical **Binary Search Tree** structure (root, left children, right children, connecting edges).
-* In-Order Traversal table verifying the BST sorted invariant ($Left < Root < Right$).
-* **Interactive Search**: Enter a Route ID to highlight the exact search path traversed down the tree (e.g., `#5 ➔ #2 ➔ #3`).
-
-### 8. Route Sorter Panel (`SortingPanel`)
-* Demonstrates sorting stored routes using coursework algorithms:
-  * **Merge Sort**: Sorts routes by **Total Weighted Cost** ($O(n \log n)$).
-  * **Quick Sort**: Sorts routes by **Move Count** (Average $O(n \log n)$).
-  * **Reset**: Restores original insertion order.
-
-### 9. Project Statistics & Complexity (`StatisticsPanel`)
-* Dynamic metrics computed from current maze and graph: grid dimensions, walkable cells, wall obstacles, terrain breakdown, total vertices, and directed edges.
-* Comprehensive theoretical time and space complexity table for all algorithms and data structures.
+### 5 Workspace Tabs
+1. **`Maze` (`MazeWidget` + `ResultsPanel`)**:
+   * Full-height interactive 2D grid canvas with `R*`/`C*` coordinate rulers, cool-blue explored cells, electric-cyan active frontier, and an amber-gold glowing final route polyline.
+   * Click any cell to jump to it in the Graph inspector.
+   * Right telemetry panel with status pill, 2×2 color-accented KPI cards (`MOVES`, `TOTAL COST`, `VISITED`, `ROUTE ID`), algorithm explanation, and map legend.
+2. **`Compare (8)` (`ComparisonPanel`)**:
+   * Benchmarks all 8 algorithms on the current maze, highlighting minimum moves (cyan) and minimum cost (emerald).
+   * Single-click any row to preview its exploration and route on the side Maze Preview; double-click (or click **View Selected Route on Maze**) to open it in the full `Maze` tab.
+3. **`Graph` (`GraphPanel`)**:
+   * Interactive Vertex Inspector (coordinates, terrain, entry cost, outgoing neighbors) and full Adjacency List table.
+4. **`History` (`HistoryPanel`)**:
+   * Displays saved routes as a singly linked list pointer chain (`HEAD -> ... -> NULL`) and table, with built-in **Sort by Cost** (Merge Sort), **Sort by Moves** (Quick Sort), **Insertion Order**, and route overlay replay onto the maze.
+5. **`Complexity` (`StatisticsPanel`)**:
+   * Live maze terrain/graph metrics ($V$, directed/undirected edges $E$) and theoretical time/space complexity table for all 8 path-finding algorithms, sorting algorithms, and graph representation.
 
 ---
 
 ## 📊 Complexity Analysis
 
-| Algorithm / Operation | Time (Average) | Time (Worst Case) | Space Complexity |
+| Algorithm / Operation | Time (Best / Avg) | Time (Worst Case) | Space Complexity |
 |---|:---:|:---:|:---:|
 | **BFS Traversal** | $O(V + E)$ | $O(V + E)$ | $O(V)$ |
 | **Dijkstra's Algorithm** | $O((V + E) \log V)$ | $O((V + E) \log V)$ | $O(V)$ |
 | **DFS Traversal** | $O(V + E)$ | $O(V + E)$ | $O(V)$ |
-| **Hash Table Lookup** | $O(1)$ | $O(N)$ | $O(\text{Capacity})$ |
-| **BST Search** | $O(\log N)$ | $O(N)$ | $O(N)$ |
+| **A\* Search ($f = g + h$)** | $O((V + E) \log V)$ | $O((V + E) \log V)$ | $O(V)$ |
+| **Greedy Best-First ($h$ only)** | $O((V + E) \log V)$ | $O((V + E) \log V)$ | $O(V)$ |
+| **Bellman-Ford** | $O(V + E)$ early | $O(V \cdot E)$ | $O(V)$ |
+| **Iterative Deepening DFS (IDDFS)** | $O(b^d)$ | $O(V \cdot (V + E))$ | $O(V)$ |
+| **Bidirectional BFS** | $O(b^{d/2})$ | $O(V + E)$ | $O(V)$ |
 | **Merge Sort (by Cost)** | $O(N \log N)$ | $O(N \log N)$ | $O(N)$ |
 | **Quick Sort (by Moves)** | $O(N \log N)$ | $O(N^2)$ | $O(\log N)$ |
-
-Where $V$ = number of graph vertices, $E$ = number of graph edges, and $N$ = number of stored routes.
 
 ---
 
 ## 🛠️ Build and Setup Instructions
 
 ### Prerequisites
-* **C++ Compiler**: GCC (MinGW-w64 on Windows), Clang, or MSVC supporting **C++17**.
+* **C++ Compiler**: GCC (MinGW-w64 32-bit `8.1.0` or newer), Clang, or MSVC supporting **C++17**.
 * **CMake**: Version 3.16 or higher.
 * **Ninja** or **Make**: Build generator.
-* **Qt6** (or Qt5): `Qt6::Widgets` package.
+* **Qt5 (5.15.2)** or **Qt6**: `Widgets` component (`Qt5::Widgets` or `Qt6::Widgets`).
 
-### Step 1: Clone Repository
-```bash
-git clone https://github.com/rajas2007/Maze-Path-Finder.git
-cd Maze-Path-Finder
-```
-
-### Step 2: Configure with CMake
-```bash
-cmake -B build -G "Ninja" -DCMAKE_BUILD_TYPE=Release
-```
-*(On Windows with MinGW Makefiles, replace `-G "Ninja"` with `-G "MinGW Makefiles"` if Ninja is not installed. If CMake cannot find Qt automatically, pass `-DCMAKE_PREFIX_PATH="<path-to-qt>"`, e.g. `C:/msys64/mingw64` or `C:/Qt/6.x/mingw_64`.)*
-
-### Step 3: Build the Targets
-```bash
+### Configure & Build with CMake + Ninja
+```powershell
+cmake -B build -G "Ninja" -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="<path-to-qt>"
 cmake --build build
 ```
+*(For example, `-DCMAKE_PREFIX_PATH="C:/Users/shravan/Qt32/5.15.2/mingw81_32"` for 32-bit MinGW Qt 5.15.2.)*
 
 This compiles:
-1. `core_lib`: The C++ core library (independent of Qt).
-2. `core_tests.exe`: The automated unit test suite.
-3. `maze_gui.exe`: The Qt6 desktop GUI application.
-4. `maze_cli.exe`: The legacy terminal menu application.
+1. `core_lib` — Pure C++17 core library (Qt-free).
+2. `core_tests.exe` — Automated unit test suite.
+3. `maze_gui.exe` — Qt Widgets desktop GUI application.
+4. `maze_cli.exe` — Terminal CLI menu application (options `1`–`19`).
 
 ---
 
 ## 🧪 Running the Tests
 
-To execute the core test suite:
-
-```bash
+```powershell
 ctest --test-dir build --output-on-failure
 ```
 
@@ -192,20 +146,13 @@ Or run the test binary directly:
 .\build\core_tests.exe
 ```
 
-### Test Coverage (109/109 Assertions Passed):
-* BFS finding valid route on sample maze (12 moves, cost 20).
-* Dijkstra finding minimum weighted-cost route (16 moves, cost 18).
-* DFS traversal and route reconstruction.
-* Unreachable destination handling.
-* State cleanup: Successful run followed by an unsuccessful run resets paths and costs.
-* Graph rebuilding without duplicate edges.
-* Exact move and terrain weighted-cost calculations.
-* Hash table collision resolution via linear probing.
-* Hash table capacity exhaustion (graceful rejection when full).
-* BST insertion, in-order sorted traversal, and key search path verification.
-* Singly linked list route history and copy-constructor deep copy.
-* Merge Sort ascending by cost.
-* Quick Sort ascending by moves.
+### Test Coverage (166 / 166 Assertions Passed):
+* BFS (12 moves, cost 20) and Dijkstra (16 moves, cost 18) on the sample 7×7 maze.
+* A\* and Bellman-Ford costs matching Dijkstra cost across sample, cost-challenge, and checkpoint mazes.
+* IDDFS and Bidirectional BFS move counts matching BFS move count across sample, 8×8, adjacent, and checkpoint mazes.
+* Greedy Best-First returning valid contiguous paths whenever reachable.
+* Uniform handling of walls, unreachable destinations, `source == destination`, checkpoints, state cleanup, and dynamic grid rebuilds.
+* Singly linked list `RouteHistory` (including deep copy), `RouteHash` linear probing & capacity exhaustion, `RouteBST` in-order traversal & search path, and `RouteSorter` Merge/Quick Sort.
 
 ---
 
@@ -227,62 +174,36 @@ Or run the test binary directly:
 
 ```text
 Maze-Path-Finder/
-├── CMakeLists.txt                                  # Main CMake build configuration
-├── README.md                                       # Comprehensive documentation
-├── .gitignore                                      # Build and temporary files exclusion
-├── Maze_Path_Finder_V2_Repository_Specific_Decision.md # Implementation specification
+├── CMakeLists.txt                                      # Main CMake build configuration
+├── README.md                                           # Project documentation
+├── .gitignore                                          # Build and temporary files exclusion
+├── Maze_Path_Finder_V2_Repository_Specific_Decision.md # Initial V2 audit & design notes
 │
 ├── src/
-│   ├── MazeTypes.h                                 # CellType, EventType, AlgorithmResult definitions
-│   ├── Maze.h / Maze.cpp                           # 2D grid model, cell costs, boundaries
-│   ├── Graph.h / Graph.cpp                         # Adjacency list, DFS, BFS, Dijkstra, neighbor queries
-│   ├── RouteHistory.h / RouteHistory.cpp           # Singly linked list with deep copy & cleanup
-│   ├── RouteHash.h / RouteHash.cpp                 # 10-slot hash table with linear probing
-│   ├── RouteBST.h / RouteBST.cpp                   # Binary Search Tree keyed by Route ID
-│   ├── RouteSorter.h / RouteSorter.cpp             # Merge Sort (cost) & Quick Sort (moves)
-│   ├── main.cpp                                    # Terminal CLI entry point
+│   ├── MazeTypes.h                                     # CellType, AlgorithmType (8), Events, Results
+│   ├── Maze.h / Maze.cpp                               # 2D grid model, cell costs, boundaries
+│   ├── Graph.h / Graph.cpp                             # Adjacency list & 8 path-finding algorithms
+│   ├── RouteHistory.h / RouteHistory.cpp               # Singly linked list with deep copy & cleanup
+│   ├── RouteHash.h / RouteHash.cpp                     # 10-slot hash table (CLI & tests)
+│   ├── RouteBST.h / RouteBST.cpp                       # Binary Search Tree keyed by Route ID (CLI & tests)
+│   ├── RouteSorter.h / RouteSorter.cpp                 # Merge Sort (cost) & Quick Sort (moves)
+│   ├── main.cpp                                        # Terminal CLI entry point (options 1-19)
 │   │
 │   └── gui/
-│       ├── main.cpp                                # Qt6 GUI application entry point
-│       ├── MainWindow.h / MainWindow.cpp           # Primary desktop window & controller
-│       ├── MazeWidget.h / MazeWidget.cpp           # Custom painted interactive maze grid
-│       ├── ControlPanel.h / ControlPanel.cpp       # Playback, speed, preset & algorithm controls
-│       ├── ResultsPanel.h / ResultsPanel.cpp       # Output metrics, explanation, visual legend
-│       ├── resources.qrc                           # Qt resource bundle
-│       ├── styles/theme.qss                        # External dark theme stylesheet
+│       ├── main.cpp                                    # Qt Widgets entry point (Fusion dark palette)
+│       ├── MainWindow.h / MainWindow.cpp               # Two-zone studio window & 5-tab workspace
+│       ├── MazeWidget.h / MazeWidget.cpp               # Custom painted grid (full + compact preview)
+│       ├── ControlPanel.h / ControlPanel.cpp           # 4x2 algorithm chips, playback & compact mode
+│       ├── ResultsPanel.h / ResultsPanel.cpp           # Telemetry KPI cards & map legend
+│       ├── resources.qrc                               # Qt resource bundle
+│       ├── styles/theme.qss                            # Dark slate stylesheet
 │       │
 │       └── panels/
-│           ├── ComparisonPanel.h / .cpp            # BFS vs Dijkstra comparative analysis
-│           ├── GraphPanel.h / .cpp                 # Vertex neighbor inspector & adjacency list
-│           ├── HistoryPanel.h / .cpp               # Linked list route history visualizer
-│           ├── HashTablePanel.h / .cpp             # 10-slot hash table explorer & search
-│           ├── BSTPanel.h / .cpp                   # Tree visualizer & search path tracer
-│           ├── SortingPanel.h / .cpp               # Merge/Quick sort route tables
-│           └── StatisticsPanel.h / .cpp            # Maze, graph, and complexity metrics
+│           ├── ComparisonPanel.h / .cpp                # 8-algorithm comparison & route preview
+│           ├── GraphPanel.h / .cpp                     # Vertex neighbor inspector & adjacency list
+│           ├── HistoryPanel.h / .cpp                   # Linked list history, sorting & route replay
+│           └── StatisticsPanel.h / .cpp                # Maze, graph & complexity metrics
 │
 └── tests/
-    └── test_core.cpp                               # Automated test suite (109 assertions)
+    └── test_core.cpp                                   # Automated test suite (166 assertions)
 ```
-
----
-
-## 🔍 Verified Baseline Results (Regression Check)
-
-On the standard 7×7 coursework maze:
-
-| Algorithm | Number of Moves | Total Weighted Cost |
-|---|:---:|:---:|
-| **BFS** | 12 | 20 |
-| **Dijkstra** | 16 | 18 |
-
-Both values are computed dynamically from the core C++ algorithms without any hard-coding.
-
----
-
-## 👨‍💻 Project Information
-
-* **Course**: Data Structures-I
-* **Language**: C++ (C++17)
-* **GUI Framework**: Qt6 Widgets
-* **Build System**: CMake 3.16+ with Ninja / Make
-* **Project Status**: Version 2.0 fully implemented and verified.

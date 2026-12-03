@@ -54,7 +54,12 @@ inline const char* getCellTypeName(CellType type) {
 enum class AlgorithmType {
     DFS,
     BFS,
-    Dijkstra
+    Dijkstra,
+    AStar,
+    GreedyBestFirst,
+    BellmanFord,
+    IDDFS,
+    BidirectionalBFS
 };
 
 inline const char* getAlgorithmName(AlgorithmType algo) {
@@ -62,6 +67,11 @@ inline const char* getAlgorithmName(AlgorithmType algo) {
         case AlgorithmType::DFS: return "DFS";
         case AlgorithmType::BFS: return "BFS";
         case AlgorithmType::Dijkstra: return "Dijkstra";
+        case AlgorithmType::AStar: return "A*";
+        case AlgorithmType::GreedyBestFirst: return "Greedy Best-First";
+        case AlgorithmType::BellmanFord: return "Bellman-Ford";
+        case AlgorithmType::IDDFS: return "IDDFS";
+        case AlgorithmType::BidirectionalBFS: return "Bidirectional BFS";
         default: return "Unknown";
     }
 }

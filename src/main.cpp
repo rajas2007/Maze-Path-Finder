@@ -1,6 +1,8 @@
 #include <iostream>
 #include <vector>
 #include <limits>
+#include <map>
+#include <utility>
 
 #include "Maze.h"
 #include "Graph.h"
@@ -38,6 +40,62 @@ static bool readIntInput(int &outValue, const string &errorMsg)
     return true;
 }
 
+static void saveAndDisplayStructuredResult(
+    const AlgorithmResult &res,
+    Maze &maze,
+    RouteHistory &history,
+    RouteHash &hashTable,
+    RouteBST &bst,
+    vector<RouteRecord> &routes,
+    int &routeId,
+    map<string, pair<int, int>> &algoStats)
+{
+    string algoName = getAlgorithmName(res.algorithm);
+    cout << endl;
+    cout << "========== " << algoName << " ==========" << endl;
+    cout << "Visited Vertices (" << res.exploredCount << "): ";
+    for (size_t i = 0; i < res.visitedOrder.size(); ++i)
+    {
+        cout << res.visitedOrder[i];
+        if (i + 1 < res.visitedOrder.size()) cout << " ";
+    }
+    cout << endl;
+
+    if (!res.found)
+    {
+        cout << "Destination cannot be reached using " << algoName << "." << endl;
+        return;
+    }
+
+    cout << "Destination found using " << algoName << "!" << endl;
+    for (size_t i = 0; i < res.path.size(); ++i)
+    {
+        cout << res.path[i];
+        if (i + 1 < res.path.size()) cout << " -> ";
+    }
+    cout << endl;
+    cout << "Number of moves: " << res.moves << endl;
+    cout << "Total Path Cost: " << res.totalCost << endl;
+
+    maze.markPath(res.path);
+    maze.display();
+
+    routeId++;
+    history.addRoute(routeId, res.path, res.moves, res.totalCost, algoName);
+    hashTable.insert(routeId, algoName, res.totalCost);
+    bst.insert(routeId, res.totalCost, algoName);
+
+    RouteRecord record;
+    record.routeId = routeId;
+    record.algorithm = algoName;
+    record.moves = res.moves;
+    record.cost = res.totalCost;
+    routes.push_back(record);
+
+    algoStats[algoName] = {res.moves, res.totalCost};
+    cout << endl << algoName << " route saved successfully!" << endl;
+}
+
 int main()
 {
     cout << "========================================" << endl;
@@ -70,6 +128,8 @@ int main()
     int dijkstraMoves = -1;
     int dijkstraCost = -1;
 
+    map<string, pair<int, int>> extraAlgoStats;
+
     do
     {
         cout << endl;
@@ -90,7 +150,12 @@ int main()
         cout << "11. Sort Routes by Cost" << endl;
         cout << "12. Sort Routes by Moves" << endl;
         cout << "13. Display Project Statistics" << endl;
-        cout << "14. Compare BFS and Dijkstra" << endl;
+        cout << "14. Compare Algorithms" << endl;
+        cout << "15. Run A* (f = g + h)" << endl;
+        cout << "16. Run Greedy Best-First (priority = h)" << endl;
+        cout << "17. Run Bellman-Ford" << endl;
+        cout << "18. Run Iterative Deepening DFS (IDDFS)" << endl;
+        cout << "19. Run Bidirectional BFS" << endl;
         cout << "0. Exit" << endl;
 
         cout << endl;
@@ -438,6 +503,12 @@ int main()
                          << endl;
                 }
 
+                for (const auto &entry : extraAlgoStats)
+                {
+                    cout << entry.first << " Moves: " << entry.second.first << endl;
+                    cout << entry.first << " Cost: " << entry.second.second << endl;
+                }
+
                 cout << endl;
                 cout << "----- DATA STRUCTURES USED -----"
                      << endl;
@@ -447,6 +518,11 @@ int main()
                 cout << "BFS: Queue" << endl;
                 cout << "Dijkstra: Priority Queue / Min Heap"
                      << endl;
+                cout << "A*: Priority Queue + Manhattan Heuristic" << endl;
+                cout << "Greedy Best-First: Priority Queue (h only)" << endl;
+                cout << "Bellman-Ford: Edge Relaxation Passes (up to V-1)" << endl;
+                cout << "IDDFS: Depth-Limited Recursion with Iterative Limits" << endl;
+                cout << "Bidirectional BFS: Dual Forward/Backward Queues" << endl;
                 cout << "Route History: Linked List" << endl;
                 cout << "Route Search: Hash Table" << endl;
                 cout << "Route Search: Binary Search Tree"
@@ -462,6 +538,11 @@ int main()
                 cout << "BFS: O(V + E)" << endl;
                 cout << "Dijkstra: O((V + E) log V)"
                      << endl;
+                cout << "A*: O((V + E) log V)" << endl;
+                cout << "Greedy Best-First: O((V + E) log V)" << endl;
+                cout << "Bellman-Ford: O(V * E)" << endl;
+                cout << "IDDFS: O(b^d) / O(V * (V + E)) bounded" << endl;
+                cout << "Bidirectional BFS: O(V + E) / O(b^(d/2))" << endl;
                 cout << "Hash Search: Average O(1)" << endl;
                 cout << "BST Search: Average O(log V)" << endl;
                 cout << "Merge Sort: O(n log n)" << endl;
@@ -519,6 +600,49 @@ int main()
                          << endl;
                 }
 
+                for (const auto &entry : extraAlgoStats)
+                {
+                    cout << endl;
+                    cout << entry.first << endl;
+                    cout << "Moves: " << entry.second.first << endl;
+                    cout << "Cost: " << entry.second.second << endl;
+                }
+
+                break;
+            }
+
+            case 15:
+            {
+                AlgorithmResult res = graph.runAStar(maze);
+                saveAndDisplayStructuredResult(res, maze, history, hashTable, bst, routes, routeId, extraAlgoStats);
+                break;
+            }
+
+            case 16:
+            {
+                AlgorithmResult res = graph.runGreedyBestFirst(maze);
+                saveAndDisplayStructuredResult(res, maze, history, hashTable, bst, routes, routeId, extraAlgoStats);
+                break;
+            }
+
+            case 17:
+            {
+                AlgorithmResult res = graph.runBellmanFord(maze);
+                saveAndDisplayStructuredResult(res, maze, history, hashTable, bst, routes, routeId, extraAlgoStats);
+                break;
+            }
+
+            case 18:
+            {
+                AlgorithmResult res = graph.runIDDFS(maze);
+                saveAndDisplayStructuredResult(res, maze, history, hashTable, bst, routes, routeId, extraAlgoStats);
+                break;
+            }
+
+            case 19:
+            {
+                AlgorithmResult res = graph.runBidirectionalBFS(maze);
+                saveAndDisplayStructuredResult(res, maze, history, hashTable, bst, routes, routeId, extraAlgoStats);
                 break;
             }
 

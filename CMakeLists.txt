@@ -70,12 +70,6 @@ if(Qt6_FOUND OR Qt5_FOUND)
         src/gui/panels/GraphPanel.cpp
         src/gui/panels/HistoryPanel.h
         src/gui/panels/HistoryPanel.cpp
-        src/gui/panels/HashTablePanel.h
-        src/gui/panels/HashTablePanel.cpp
-        src/gui/panels/BSTPanel.h
-        src/gui/panels/BSTPanel.cpp
-        src/gui/panels/SortingPanel.h
-        src/gui/panels/SortingPanel.cpp
         src/gui/panels/StatisticsPanel.h
         src/gui/panels/StatisticsPanel.cpp
         src/gui/resources.qrc

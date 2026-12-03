@@ -10,120 +10,184 @@ ComparisonPanel::ComparisonPanel(QWidget *parent)
     mainLayout->setContentsMargins(18, 16, 18, 16);
     mainLayout->setSpacing(12);
 
-    QLabel *headerLabel = new QLabel("BFS vs Dijkstra Comparison", this);
+    QHBoxLayout *headerRow = new QHBoxLayout();
+    headerRow->setSpacing(12);
+
+    QLabel *headerLabel = new QLabel("Algorithm Comparison (All 8 Algorithms)", this);
     headerLabel->setProperty("role", "panelTitle");
-    mainLayout->addWidget(headerLabel);
+    headerRow->addWidget(headerLabel);
+    headerRow->addStretch();
+
+    btnShowSelected = new QPushButton("View Selected Route on Maze", this);
+    btnShowSelected->setProperty("variant", "primary");
+    btnShowSelected->setEnabled(false);
+    headerRow->addWidget(btnShowSelected);
+
+    mainLayout->addLayout(headerRow);
 
     table = new QTableWidget(this);
     table->setColumnCount(6);
-    table->setHorizontalHeaderLabels({"Algorithm", "Route Found", "Moves", "Total Cost", "Explored Cells", "Strategy"});
-    table->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    table->setHorizontalHeaderLabels({"Algorithm", "Found", "Moves", "Total Cost", "Explored", "Strategy"});
+    table->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Interactive);
+    table->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Interactive);
+    table->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Interactive);
+    table->horizontalHeader()->setSectionResizeMode(3, QHeaderView::Interactive);
+    table->horizontalHeader()->setSectionResizeMode(4, QHeaderView::Interactive);
+    table->horizontalHeader()->setSectionResizeMode(5, QHeaderView::Stretch);
+    table->setColumnWidth(0, 175);
+    table->setColumnWidth(1, 90);
+    table->setColumnWidth(2, 95);
+    table->setColumnWidth(3, 115);
+    table->setColumnWidth(4, 105);
     table->verticalHeader()->setVisible(false);
-    table->verticalHeader()->setDefaultSectionSize(32);
+    table->verticalHeader()->setMinimumSectionSize(44);
+    table->verticalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    table->setShowGrid(true);
     table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     table->setSelectionBehavior(QAbstractItemView::SelectRows);
+    table->setSelectionMode(QAbstractItemView::SingleSelection);
     table->setAlternatingRowColors(true);
-    table->setFixedHeight(102);
-    mainLayout->addWidget(table);
-
-    QHBoxLayout *btnLayout = new QHBoxLayout();
-    btnLayout->setSpacing(10);
-    btnShowBFS = new QPushButton("View BFS Route", this);
-    btnShowBFS->setProperty("variant", "accent");
-
-    btnShowDijkstra = new QPushButton("View Dijkstra Route", this);
-    btnShowDijkstra->setProperty("variant", "primary");
-
-    btnLayout->addWidget(btnShowBFS);
-    btnLayout->addWidget(btnShowDijkstra);
-    btnLayout->addStretch();
-    mainLayout->addLayout(btnLayout);
+    mainLayout->addWidget(table, 1);
 
     summaryLabel = new QLabel(this);
     summaryLabel->setWordWrap(true);
     summaryLabel->setProperty("role", "infoCard");
     mainLayout->addWidget(summaryLabel);
-    mainLayout->addStretch();
 
-    connect(btnShowBFS, &QPushButton::clicked, this, &ComparisonPanel::onShowBFSClicked);
-    connect(btnShowDijkstra, &QPushButton::clicked, this, &ComparisonPanel::onShowDijkstraClicked);
+    connect(btnShowSelected, &QPushButton::clicked, this, &ComparisonPanel::onShowSelectedClicked);
+    connect(table, &QTableWidget::cellClicked, this, &ComparisonPanel::onRowClicked);
+    connect(table, &QTableWidget::cellDoubleClicked, this, &ComparisonPanel::onRowDoubleClicked);
+    connect(table, &QTableWidget::itemSelectionChanged, this, &ComparisonPanel::onSelectionChanged);
 }
 
 void ComparisonPanel::updateComparison(Maze &maze, Graph &graph)
 {
-    // Compute fresh real results from the core
-    bfsResult = graph.runBFS(maze);
-    dijkstraResult = graph.runDijkstra(maze);
-    const AlgorithmResult &bfsRes = bfsResult;
-    const AlgorithmResult &dijkstraRes = dijkstraResult;
+    struct Entry {
+        AlgorithmResult res;
+        QString strategy;
+    };
 
-    table->setRowCount(2);
+    std::vector<Entry> entries;
+    entries.push_back({graph.runBFS(maze), "Unweighted shortest moves (FIFO queue)"});
+    entries.push_back({graph.runDijkstra(maze), "Minimum weighted terrain cost (min-heap)"});
+    entries.push_back({graph.runDFS(maze), "Depth-first recursive traversal"});
+    entries.push_back({graph.runAStar(maze), "Informed optimal search (f = g + h, Manhattan)"});
+    entries.push_back({graph.runGreedyBestFirst(maze), "Heuristic-only search (priority = h)"});
+    entries.push_back({graph.runBellmanFord(maze), "Iterative edge relaxation (early stop)"});
+    entries.push_back({graph.runIDDFS(maze), "Iterative depth-limited DFS (min moves)"});
+    entries.push_back({graph.runBidirectionalBFS(maze), "Dual-frontier level BFS (min moves)"});
 
-    // Row 0: BFS
-    table->setItem(0, 0, new QTableWidgetItem("BFS"));
-    table->setItem(0, 1, new QTableWidgetItem(bfsRes.found ? "Yes" : "No"));
-    table->setItem(0, 2, new QTableWidgetItem(bfsRes.found ? QString::number(bfsRes.moves) : "N/A"));
-    table->setItem(0, 3, new QTableWidgetItem(bfsRes.found ? QString::number(bfsRes.totalCost) : "N/A"));
-    table->setItem(0, 4, new QTableWidgetItem(QString::number(bfsRes.exploredCount)));
-    table->setItem(0, 5, new QTableWidgetItem("Minimizes move count (unweighted traversal)"));
+    results.clear();
+    table->setRowCount(static_cast<int>(entries.size()));
 
-    // Row 1: Dijkstra
-    table->setItem(1, 0, new QTableWidgetItem("Dijkstra"));
-    table->setItem(1, 1, new QTableWidgetItem(dijkstraRes.found ? "Yes" : "No"));
-    table->setItem(1, 2, new QTableWidgetItem(dijkstraRes.found ? QString::number(dijkstraRes.moves) : "N/A"));
-    table->setItem(1, 3, new QTableWidgetItem(dijkstraRes.found ? QString::number(dijkstraRes.totalCost) : "N/A"));
-    table->setItem(1, 4, new QTableWidgetItem(QString::number(dijkstraRes.exploredCount)));
-    table->setItem(1, 5, new QTableWidgetItem("Minimizes cumulative terrain cost (priority queue)"));
+    int minMoves = 1000000000;
+    int minCost = 1000000000;
+    for (const auto &entry : entries)
+    {
+        if (entry.res.found)
+        {
+            minMoves = std::min(minMoves, entry.res.moves);
+            minCost = std::min(minCost, entry.res.totalCost);
+        }
+    }
 
-    btnShowBFS->setEnabled(bfsRes.found && !bfsRes.path.empty());
-    btnShowDijkstra->setEnabled(dijkstraRes.found && !dijkstraRes.path.empty());
+    for (int row = 0; row < static_cast<int>(entries.size()); ++row)
+    {
+        const AlgorithmResult &res = entries[row].res;
+        results.push_back(res);
+
+        QTableWidgetItem *nameItem = new QTableWidgetItem(getAlgorithmName(res.algorithm));
+        QFont boldFont = nameItem->font();
+        boldFont.setBold(true);
+        nameItem->setFont(boldFont);
+        table->setItem(row, 0, nameItem);
+
+        QTableWidgetItem *foundItem = new QTableWidgetItem(res.found ? "Yes" : "No");
+        foundItem->setTextAlignment(Qt::AlignCenter);
+        foundItem->setForeground(res.found ? QColor(110, 231, 183) : QColor(252, 165, 165));
+        table->setItem(row, 1, foundItem);
+
+        QTableWidgetItem *movesItem = new QTableWidgetItem(res.found ? QString::number(res.moves) : "N/A");
+        movesItem->setTextAlignment(Qt::AlignCenter);
+        if (res.found && res.moves == minMoves)
+            movesItem->setForeground(QColor(125, 211, 252));
+        table->setItem(row, 2, movesItem);
+
+        QTableWidgetItem *costItem = new QTableWidgetItem(res.found ? QString::number(res.totalCost) : "N/A");
+        costItem->setTextAlignment(Qt::AlignCenter);
+        if (res.found && res.totalCost == minCost)
+            costItem->setForeground(QColor(110, 231, 183));
+        table->setItem(row, 3, costItem);
+
+        QTableWidgetItem *expItem = new QTableWidgetItem(QString::number(res.exploredCount));
+        expItem->setTextAlignment(Qt::AlignCenter);
+        table->setItem(row, 4, expItem);
+
+        table->setItem(row, 5, new QTableWidgetItem(entries[row].strategy));
+    }
+
+    if (!results.empty())
+    {
+        table->selectRow(0);
+    }
+    onSelectionChanged();
+
+    const AlgorithmResult &bfsRes = results[0];
+    const AlgorithmResult &dijkstraRes = results[1];
+    const AlgorithmResult &astarRes = results[3];
 
     if (bfsRes.found && dijkstraRes.found)
     {
-        QString diffExplanation;
-        if (bfsRes.moves <= dijkstraRes.moves && bfsRes.totalCost >= dijkstraRes.totalCost)
-        {
-            diffExplanation = QString(
-                "<b>Key Finding:</b> BFS found a route in <b>%1 moves</b> (total cost <b>%2</b>), while Dijkstra found a route in <b>%3 moves</b> (minimum cost <b>%4</b>).<br/>"
-                "<b>Algorithmic Insight:</b> BFS explores level-by-level using a standard FIFO queue and guarantees the minimum move count, but is unaware of terrain costs. "
-                "Dijkstra uses a priority queue to detour around high-penalty cells (difficult terrain cost 2, hazard cost 5). "
-                "Here, Dijkstra took %5 additional move(s) to achieve a cost savings of %6.")
-                .arg(bfsRes.moves)
-                .arg(bfsRes.totalCost)
-                .arg(dijkstraRes.moves)
-                .arg(dijkstraRes.totalCost)
-                .arg(dijkstraRes.moves - bfsRes.moves)
-                .arg(bfsRes.totalCost - dijkstraRes.totalCost);
-        }
-        else
-        {
-            diffExplanation = QString(
-                "<b>Key Finding:</b> BFS (%1 moves, cost %2) vs Dijkstra (%3 moves, cost %4).<br/>"
-                "Dijkstra guarantees the minimum cumulative weighted cost based on cell traversal weights.")
-                .arg(bfsRes.moves).arg(bfsRes.totalCost)
-                .arg(dijkstraRes.moves).arg(dijkstraRes.totalCost);
-        }
-        summaryLabel->setText(diffExplanation);
-    }
-    else if (!bfsRes.found && !dijkstraRes.found)
-    {
-        summaryLabel->setText("<b>Destination Unreachable:</b> Neither BFS nor Dijkstra could reach the destination on the current maze configuration. Check walls and boundary barriers.");
+        summaryLabel->setText(
+            QString("<b>Comparison Insight:</b> BFS found <b>%1 moves</b> (cost <b>%2</b>, explored %3), "
+                    "Dijkstra found <b>%4 moves</b> (min cost <b>%5</b>, explored %6), "
+                    "A* found <b>%7 moves</b> (min cost <b>%8</b>, explored %9). "
+                    "<i>Select any row or double-click to preview its route on the maze.</i>")
+                .arg(bfsRes.moves).arg(bfsRes.totalCost).arg(bfsRes.exploredCount)
+                .arg(dijkstraRes.moves).arg(dijkstraRes.totalCost).arg(dijkstraRes.exploredCount)
+                .arg(astarRes.moves).arg(astarRes.totalCost).arg(astarRes.exploredCount));
     }
     else
     {
-        QString winner = bfsRes.found ? "BFS" : "Dijkstra";
-        summaryLabel->setText(QString("<b>Divergent Outcome:</b> %1 successfully established a route, while the alternate algorithm did not reach the destination.").arg(winner));
+        summaryLabel->setText("<b>Destination Unreachable:</b> No path exists between Source and Destination on the current maze.");
     }
 }
 
-void ComparisonPanel::onShowBFSClicked()
+void ComparisonPanel::onShowSelectedClicked()
 {
-    if (bfsResult.found && !bfsResult.path.empty())
-        emit showRouteRequested(bfsResult);
+    int row = table->currentRow();
+    if (row >= 0 && row < static_cast<int>(results.size()))
+    {
+        const AlgorithmResult &res = results[row];
+        if (res.found && !res.path.empty())
+            emit showRouteRequested(res);
+    }
 }
 
-void ComparisonPanel::onShowDijkstraClicked()
+void ComparisonPanel::onRowClicked(int row, int /*column*/)
 {
-    if (dijkstraResult.found && !dijkstraResult.path.empty())
-        emit showRouteRequested(dijkstraResult);
+    if (row >= 0 && row < static_cast<int>(results.size()))
+    {
+        const AlgorithmResult &res = results[row];
+        if (res.found && !res.path.empty())
+            emit previewRouteRequested(res);
+    }
+}
+
+void ComparisonPanel::onRowDoubleClicked(int row, int /*column*/)
+{
+    if (row >= 0 && row < static_cast<int>(results.size()))
+    {
+        const AlgorithmResult &res = results[row];
+        if (res.found && !res.path.empty())
+            emit showRouteRequested(res);
+    }
+}
+
+void ComparisonPanel::onSelectionChanged()
+{
+    int row = table->currentRow();
+    bool canShow = (row >= 0 && row < static_cast<int>(results.size()) &&
+                    results[row].found && !results[row].path.empty());
+    btnShowSelected->setEnabled(canShow);
 }

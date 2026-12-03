@@ -9,9 +9,6 @@
 #include "Maze.h"
 #include "Graph.h"
 #include "RouteHistory.h"
-#include "RouteHash.h"
-#include "RouteBST.h"
-#include "RouteSorter.h"
 
 #include "MazeWidget.h"
 #include "ControlPanel.h"
@@ -20,11 +17,9 @@
 #include "panels/ComparisonPanel.h"
 #include "panels/GraphPanel.h"
 #include "panels/HistoryPanel.h"
-#include "panels/HashTablePanel.h"
-#include "panels/BSTPanel.h"
-#include "panels/SortingPanel.h"
 #include "panels/StatisticsPanel.h"
 
+class QLabel;
 class MainWindow : public QMainWindow
 {
     Q_OBJECT
@@ -48,7 +43,9 @@ private slots:
     void onAnimationTimerTick();
     void onCellClicked(int vertex, int row, int col);
     void onShowRouteFromComparison(const AlgorithmResult &result);
+    void onPreviewRouteFromComparison(const AlgorithmResult &result);
     void onReplayRouteFromHistory(const RouteSnapshot &snapshot);
+    void onWorkspaceTabChanged(int index);
     void onHelpClicked();
 
 private:
@@ -56,9 +53,6 @@ private:
     Maze maze;
     Graph graph;
     RouteHistory routeHistory;
-    RouteHash routeHash;
-    RouteBST routeBST;
-    std::vector<RouteRecord> routeRecords;
     int nextRouteId;
 
     // Animation playback & save state
@@ -72,24 +66,33 @@ private:
 
     // GUI Components
     MazeWidget *mazeWidget;
+    MazeWidget *miniMazeWidget;
+    QFrame *miniMazeCard;
     ControlPanel *controlPanel;
     ResultsPanel *resultsPanel;
+    QLabel *gridInfoPill;
 
     QTabWidget *tabWidget;
     ComparisonPanel *comparisonPanel;
     GraphPanel *graphPanel;
     HistoryPanel *historyPanel;
-    HashTablePanel *hashTablePanel;
-    BSTPanel *bstPanel;
-    SortingPanel *sortingPanel;
     StatisticsPanel *statisticsPanel;
 
     void setupUi();
     void loadPreset(int presetIndex);
     void syncAllPanels();
+    void syncMazeWidgetsMaze(const Maze &m);
+    void clearMazeWidgetsAnimation();
+    void setMazeWidgetsVisited(const std::vector<int> &visitedOrder);
+    void addMazeWidgetsVisited(int vertex);
+    void setMazeWidgetsCurrent(int vertex);
+    void setMazeWidgetsFinalPath(const std::vector<int> &path);
+    void setMazeWidgetsDistance(int vertex, int dist);
+    AlgorithmResult executeAlgorithm(AlgorithmType algo);
+    AlgorithmType algorithmFromName(const std::string &name) const;
     void processAlgorithmEvent(const AlgorithmEvent &ev);
     void finalizeCompletedRun();
-    bool saveCurrentRoute(bool *hashInsertedOut = nullptr);
+    bool saveCurrentRoute();
 };
 
 #endif // MAIN_WINDOW_H

@@ -49,13 +49,16 @@ GraphPanel::GraphPanel(QWidget *parent)
     neighborsTable->setColumnCount(5);
     neighborsTable->setHorizontalHeaderLabels({"Neighbor", "Row", "Col", "Terrain", "Cost"});
     neighborsTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    neighborsTable->horizontalHeader()->setSectionResizeMode(3, QHeaderView::Interactive);
+    neighborsTable->setColumnWidth(3, 155);
     neighborsTable->verticalHeader()->setVisible(false);
-    neighborsTable->verticalHeader()->setDefaultSectionSize(28);
+    neighborsTable->verticalHeader()->setDefaultSectionSize(40);
+    neighborsTable->setShowGrid(true);
     neighborsTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
     neighborsTable->setAlternatingRowColors(true);
     inspLayout->addWidget(neighborsTable);
 
-    inspectorGroup->setFixedWidth(368);
+    inspectorGroup->setFixedWidth(445);
     contentLayout->addWidget(inspectorGroup);
 
     // Full Adjacency List Group
@@ -66,10 +69,18 @@ GraphPanel::GraphPanel(QWidget *parent)
     fullAdjTable = new QTableWidget(this);
     fullAdjTable->setColumnCount(5);
     fullAdjTable->setHorizontalHeaderLabels({"Vertex ID", "Coord (R, C)", "Terrain", "Degree", "Adjacent Vertices"});
-    fullAdjTable->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
+    fullAdjTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Interactive);
+    fullAdjTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Interactive);
+    fullAdjTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Interactive);
+    fullAdjTable->horizontalHeader()->setSectionResizeMode(3, QHeaderView::Interactive);
     fullAdjTable->horizontalHeader()->setSectionResizeMode(4, QHeaderView::Stretch);
+    fullAdjTable->setColumnWidth(0, 105);
+    fullAdjTable->setColumnWidth(1, 115);
+    fullAdjTable->setColumnWidth(2, 170);
+    fullAdjTable->setColumnWidth(3, 90);
     fullAdjTable->verticalHeader()->setVisible(false);
-    fullAdjTable->verticalHeader()->setDefaultSectionSize(28);
+    fullAdjTable->verticalHeader()->setDefaultSectionSize(40);
+    fullAdjTable->setShowGrid(true);
     fullAdjTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
     fullAdjTable->setAlternatingRowColors(true);
     fullAdjTable->setSelectionBehavior(QAbstractItemView::SelectRows);

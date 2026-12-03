@@ -17,6 +17,7 @@ public:
 
     void setMaze(const Maze &m);
     const Maze& getMaze() const { return maze; }
+    void setCompactMode(bool compact);
 
     void clearAnimationState();
     void setVisitedCells(const std::vector<int> &visitedOrder);
@@ -46,6 +47,7 @@ private:
     std::map<int, int> distanceMap;
     int currentActiveVertex;
     int hoveredVertex;
+    bool compactMode;
 
     QRect getCellRect(int row, int col) const;
     int vertexAtPoint(const QPoint &pt) const;

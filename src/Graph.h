@@ -22,6 +22,16 @@ private:
                       std::vector<AlgorithmEvent> &events,
                       const Maze &maze);
 
+    AlgorithmResult runAStarWeighted(Maze &maze, int heuristicWeight, AlgorithmType algoType);
+    bool iddfsRecursive(int current, int destination, int depth, int depthLimit,
+                        std::vector<int> &bestDepth,
+                        std::vector<int> &parent,
+                        std::vector<bool> &everVisited,
+                        std::vector<int> &visitedOrder,
+                        std::vector<AlgorithmEvent> &events,
+                        const Maze &maze,
+                        bool &anyCutoff);
+
 public:
     explicit Graph(int v = 49);
 
@@ -36,6 +46,11 @@ public:
     AlgorithmResult runDFS(Maze &maze);
     AlgorithmResult runBFS(Maze &maze);
     AlgorithmResult runDijkstra(Maze &maze);
+    AlgorithmResult runAStar(Maze &maze);
+    AlgorithmResult runGreedyBestFirst(Maze &maze);
+    AlgorithmResult runBellmanFord(Maze &maze);
+    AlgorithmResult runIDDFS(Maze &maze);
+    AlgorithmResult runBidirectionalBFS(Maze &maze);
 
     int calculateCost(const std::vector<int> &path, const Maze &maze) const;
 

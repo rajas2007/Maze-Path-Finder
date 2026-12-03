@@ -7,6 +7,7 @@
 #include <QPushButton>
 #include <QTextEdit>
 #include "RouteHistory.h"
+#include "RouteSorter.h"
 
 class HistoryPanel : public QWidget
 {
@@ -22,15 +23,27 @@ signals:
 
 private slots:
     void onRowSelected(int row);
+    void onRowDoubleClicked(int row, int column);
     void onReplayClicked();
+    void onSortByCostClicked();
+    void onSortByMovesClicked();
+    void onResetOrderClicked();
 
 private:
     QLabel *countLabel;
     QTextEdit *chainVisualizer;
     QTableWidget *routesTable;
     QPushButton *btnReplay;
+    QPushButton *btnSortCost;
+    QPushButton *btnSortMoves;
+    QPushButton *btnResetOrder;
 
-    std::vector<RouteSnapshot> storedRoutes;
+    RouteSorter sorter;
+    std::vector<RouteSnapshot> originalRoutes;
+    std::vector<RouteSnapshot> displayedRoutes;
+
+    void populateTable();
+    void applySortedRecords(const std::vector<RouteRecord> &sortedRecords);
 };
 
 #endif // HISTORY_PANEL_H

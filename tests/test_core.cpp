@@ -447,6 +447,402 @@ void testDimensionChangeAndDynamicRebuild()
     TEST_ASSERT(dijkstraRes.totalCost == 14, "Dijkstra cost is 14");
 }
 
+void testAStarAlgorithm()
+{
+    cout << "Testing: A* (f = g + h, Manhattan heuristic)..." << endl;
+    Maze maze(7, 7);
+    maze.createSampleMaze();
+
+    Graph graph(49);
+    graph.buildGraph(maze);
+
+    AlgorithmResult dijkstraRes = graph.runDijkstra(maze);
+    AlgorithmResult astarRes = graph.runAStar(maze);
+
+    TEST_ASSERT(astarRes.found == true, "A* should find a route on sample maze");
+    TEST_ASSERT(astarRes.algorithm == AlgorithmType::AStar, "A* result algorithm should be AlgorithmType::AStar");
+    TEST_ASSERT(astarRes.totalCost == dijkstraRes.totalCost, "A* cost must equal Dijkstra cost on sample maze");
+    TEST_ASSERT(astarRes.moves == static_cast<int>(astarRes.path.size()) - 1, "A* moves must equal path.size() - 1");
+    TEST_ASSERT(astarRes.totalCost == graph.calculateCost(astarRes.path, maze), "A* totalCost matches calculateCost");
+    TEST_ASSERT(!astarRes.visitedOrder.empty(), "A* visitedOrder should not be empty");
+    TEST_ASSERT(!astarRes.events.empty(), "A* events should not be empty");
+
+    // Cost Challenge 7x7 maze
+    Maze costMaze(7, 7);
+    vector<vector<int>> costGrid = {
+        {2, 7, 7, 1, 0, 0, 0},
+        {0, 1, 7, 1, 0, 1, 0},
+        {0, 0, 0, 0, 6, 1, 0},
+        {1, 1, 1, 0, 6, 1, 0},
+        {0, 0, 0, 0, 0, 0, 0},
+        {0, 1, 1, 1, 1, 1, 0},
+        {0, 0, 0, 0, 0, 0, 3}
+    };
+    costMaze.setGrid(costGrid, {0, 0}, {6, 6});
+    graph.buildGraph(costMaze);
+    TEST_ASSERT(graph.runAStar(costMaze).totalCost == graph.runDijkstra(costMaze).totalCost,
+                "A* cost must equal Dijkstra cost on cost challenge maze");
+
+    // Checkpoint handling (cell value 4, cost 1)
+    Maze cpMaze(4, 4);
+    vector<vector<int>> cpGrid = {
+        {2, 0, 4, 0},
+        {1, 1, 1, 0},
+        {0, 4, 0, 0},
+        {0, 0, 0, 3}
+    };
+    cpMaze.setGrid(cpGrid, {0, 0}, {3, 3});
+    graph.buildGraph(cpMaze);
+    AlgorithmResult cpRes = graph.runAStar(cpMaze);
+    TEST_ASSERT(cpRes.found == true && cpRes.totalCost == graph.runDijkstra(cpMaze).totalCost,
+                "A* handles checkpoints and matches Dijkstra cost");
+
+    // source == destination
+    Maze sameMaze(3, 3);
+    vector<vector<int>> sameGrid = {
+        {2, 0, 0},
+        {0, 0, 0},
+        {0, 0, 0}
+    };
+    sameMaze.setGrid(sameGrid, {0, 0}, {0, 0});
+    graph.buildGraph(sameMaze);
+    AlgorithmResult sameRes = graph.runAStar(sameMaze);
+    TEST_ASSERT(sameRes.found == true && sameRes.moves == 0 && sameRes.totalCost == 0 && sameRes.path.size() == 1,
+                "A* handles source == destination");
+
+    // Unreachable destination & wall destination
+    Maze blockedMaze(5, 5);
+    vector<vector<int>> blockedGrid = {
+        {2, 1, 0, 0, 0},
+        {1, 1, 0, 0, 0},
+        {0, 0, 0, 1, 1},
+        {0, 0, 0, 1, 3},
+        {0, 0, 0, 1, 1}
+    };
+    blockedMaze.setGrid(blockedGrid, {0, 0}, {3, 4});
+    graph.buildGraph(blockedMaze);
+    AlgorithmResult blockedRes = graph.runAStar(blockedMaze);
+    TEST_ASSERT(blockedRes.found == false && blockedRes.path.empty() && blockedRes.moves == 0 && blockedRes.totalCost == 0,
+                "A* handles unreachable destination");
+
+    blockedMaze.setCell(3, 4, 1);
+    graph.buildGraph(blockedMaze);
+    TEST_ASSERT(graph.runAStar(blockedMaze).found == false, "A* rejects wall destination");
+}
+
+static bool isValidMazePath(const vector<int> &path, const Maze &maze)
+{
+    if (path.empty()) return false;
+    int cols = maze.getCols();
+    int startV = maze.getSource().row * cols + maze.getSource().col;
+    int endV = maze.getDestination().row * cols + maze.getDestination().col;
+    if (path.front() != startV || path.back() != endV) return false;
+
+    for (size_t i = 0; i < path.size(); ++i)
+    {
+        int r = path[i] / cols;
+        int c = path[i] % cols;
+        if (!maze.isWalkable(r, c)) return false;
+        if (i > 0)
+        {
+            int pr = path[i - 1] / cols;
+            int pc = path[i - 1] % cols;
+            if (abs(r - pr) + abs(c - pc) != 1) return false;
+        }
+    }
+    return true;
+}
+
+void testGreedyBestFirstAlgorithm()
+{
+    cout << "Testing: Greedy Best-First Search (priority = h)..." << endl;
+    Maze maze(7, 7);
+    maze.createSampleMaze();
+
+    Graph graph(49);
+    graph.buildGraph(maze);
+
+    AlgorithmResult res = graph.runGreedyBestFirst(maze);
+    TEST_ASSERT(res.found == true, "Greedy should find a route on sample maze");
+    TEST_ASSERT(res.algorithm == AlgorithmType::GreedyBestFirst, "Greedy result algorithm matches");
+    TEST_ASSERT(isValidMazePath(res.path, maze), "Greedy path on sample maze is valid and contiguous");
+    TEST_ASSERT(res.moves == static_cast<int>(res.path.size()) - 1, "Greedy moves == path.size() - 1");
+    TEST_ASSERT(res.totalCost == graph.calculateCost(res.path, maze), "Greedy totalCost matches calculateCost");
+    TEST_ASSERT(!res.visitedOrder.empty() && !res.events.empty(), "Greedy records visitedOrder and events");
+
+    // Open 8x8 grid with obstacles
+    Maze openMaze(8, 8);
+    vector<vector<int>> grid(8, vector<int>(8, 0));
+    grid[0][0] = 2; grid[7][7] = 3;
+    grid[2][2] = 1; grid[2][3] = 1; grid[2][4] = 1; grid[2][5] = 1;
+    grid[5][2] = 1; grid[5][3] = 1; grid[5][4] = 1; grid[5][5] = 1;
+    openMaze.setGrid(grid, {0, 0}, {7, 7});
+    graph.buildGraph(openMaze);
+    AlgorithmResult openRes = graph.runGreedyBestFirst(openMaze);
+    TEST_ASSERT(openRes.found && isValidMazePath(openRes.path, openMaze), "Greedy finds valid path on 8x8 maze");
+
+    // Checkpoints
+    Maze cpMaze(4, 4);
+    vector<vector<int>> cpGrid = {
+        {2, 0, 4, 0},
+        {1, 1, 1, 0},
+        {0, 4, 0, 0},
+        {0, 0, 0, 3}
+    };
+    cpMaze.setGrid(cpGrid, {0, 0}, {3, 3});
+    graph.buildGraph(cpMaze);
+    AlgorithmResult cpRes = graph.runGreedyBestFirst(cpMaze);
+    TEST_ASSERT(cpRes.found && isValidMazePath(cpRes.path, cpMaze), "Greedy handles checkpoints");
+
+    // source == destination
+    Maze sameMaze(3, 3);
+    sameMaze.setGrid({{2, 0, 0}, {0, 0, 0}, {0, 0, 0}}, {0, 0}, {0, 0});
+    graph.buildGraph(sameMaze);
+    AlgorithmResult sameRes = graph.runGreedyBestFirst(sameMaze);
+    TEST_ASSERT(sameRes.found && sameRes.moves == 0 && sameRes.totalCost == 0 && sameRes.path.size() == 1,
+                "Greedy handles source == destination");
+
+    // Unreachable destination & wall destination
+    Maze blockedMaze(5, 5);
+    blockedMaze.setGrid({
+        {2, 1, 0, 0, 0},
+        {1, 1, 0, 0, 0},
+        {0, 0, 0, 1, 1},
+        {0, 0, 0, 1, 3},
+        {0, 0, 0, 1, 1}
+    }, {0, 0}, {3, 4});
+    graph.buildGraph(blockedMaze);
+    AlgorithmResult blockedRes = graph.runGreedyBestFirst(blockedMaze);
+    TEST_ASSERT(!blockedRes.found && blockedRes.path.empty() && blockedRes.moves == 0 && blockedRes.totalCost == 0,
+                "Greedy handles unreachable destination");
+
+    blockedMaze.setCell(3, 4, 1);
+    graph.buildGraph(blockedMaze);
+    TEST_ASSERT(!graph.runGreedyBestFirst(blockedMaze).found, "Greedy rejects wall destination");
+}
+
+void testBellmanFordAlgorithm()
+{
+    cout << "Testing: Bellman-Ford (edge relaxation with early exit)..." << endl;
+    Maze maze(7, 7);
+    maze.createSampleMaze();
+
+    Graph graph(49);
+    graph.buildGraph(maze);
+
+    AlgorithmResult dijRes = graph.runDijkstra(maze);
+    AlgorithmResult bfRes = graph.runBellmanFord(maze);
+
+    TEST_ASSERT(bfRes.found == true, "Bellman-Ford should find a route on sample maze");
+    TEST_ASSERT(bfRes.algorithm == AlgorithmType::BellmanFord, "Bellman-Ford algorithm matches");
+    TEST_ASSERT(isValidMazePath(bfRes.path, maze), "Bellman-Ford path is valid");
+    TEST_ASSERT(bfRes.totalCost == dijRes.totalCost, "Bellman-Ford cost must equal Dijkstra cost on sample maze");
+    TEST_ASSERT(bfRes.moves == static_cast<int>(bfRes.path.size()) - 1, "Bellman-Ford moves == path.size() - 1");
+    TEST_ASSERT(bfRes.totalCost == graph.calculateCost(bfRes.path, maze), "Bellman-Ford totalCost matches calculateCost");
+
+    // Cost Challenge 7x7 maze
+    Maze costMaze(7, 7);
+    costMaze.setGrid({
+        {2, 7, 7, 1, 0, 0, 0},
+        {0, 1, 7, 1, 0, 1, 0},
+        {0, 0, 0, 0, 6, 1, 0},
+        {1, 1, 1, 0, 6, 1, 0},
+        {0, 0, 0, 0, 0, 0, 0},
+        {0, 1, 1, 1, 1, 1, 0},
+        {0, 0, 0, 0, 0, 0, 3}
+    }, {0, 0}, {6, 6});
+    graph.buildGraph(costMaze);
+    TEST_ASSERT(graph.runBellmanFord(costMaze).totalCost == graph.runDijkstra(costMaze).totalCost,
+                "Bellman-Ford cost must equal Dijkstra cost on cost challenge maze");
+
+    // Checkpoints
+    Maze cpMaze(4, 4);
+    cpMaze.setGrid({
+        {2, 0, 4, 0},
+        {1, 1, 1, 0},
+        {0, 4, 0, 0},
+        {0, 0, 0, 3}
+    }, {0, 0}, {3, 3});
+    graph.buildGraph(cpMaze);
+    AlgorithmResult cpRes = graph.runBellmanFord(cpMaze);
+    TEST_ASSERT(cpRes.found && cpRes.totalCost == graph.runDijkstra(cpMaze).totalCost,
+                "Bellman-Ford handles checkpoints and matches Dijkstra cost");
+
+    // source == destination
+    Maze sameMaze(3, 3);
+    sameMaze.setGrid({{2, 0, 0}, {0, 0, 0}, {0, 0, 0}}, {0, 0}, {0, 0});
+    graph.buildGraph(sameMaze);
+    AlgorithmResult sameRes = graph.runBellmanFord(sameMaze);
+    TEST_ASSERT(sameRes.found && sameRes.moves == 0 && sameRes.totalCost == 0 && sameRes.path.size() == 1,
+                "Bellman-Ford handles source == destination");
+
+    // Unreachable & wall destination
+    Maze blockedMaze(5, 5);
+    blockedMaze.setGrid({
+        {2, 1, 0, 0, 0},
+        {1, 1, 0, 0, 0},
+        {0, 0, 0, 1, 1},
+        {0, 0, 0, 1, 3},
+        {0, 0, 0, 1, 1}
+    }, {0, 0}, {3, 4});
+    graph.buildGraph(blockedMaze);
+    AlgorithmResult blockedRes = graph.runBellmanFord(blockedMaze);
+    TEST_ASSERT(!blockedRes.found && blockedRes.path.empty() && blockedRes.moves == 0 && blockedRes.totalCost == 0,
+                "Bellman-Ford handles unreachable destination");
+
+    blockedMaze.setCell(3, 4, 1);
+    graph.buildGraph(blockedMaze);
+    TEST_ASSERT(!graph.runBellmanFord(blockedMaze).found, "Bellman-Ford rejects wall destination");
+}
+
+void testIDDFSAlgorithm()
+{
+    cout << "Testing: Iterative Deepening DFS (IDDFS)..." << endl;
+    Maze maze(7, 7);
+    maze.createSampleMaze();
+
+    Graph graph(49);
+    graph.buildGraph(maze);
+
+    AlgorithmResult bfsRes = graph.runBFS(maze);
+    AlgorithmResult iddfsRes = graph.runIDDFS(maze);
+
+    TEST_ASSERT(iddfsRes.found == true, "IDDFS should find a route on sample maze");
+    TEST_ASSERT(iddfsRes.algorithm == AlgorithmType::IDDFS, "IDDFS algorithm matches");
+    TEST_ASSERT(isValidMazePath(iddfsRes.path, maze), "IDDFS path is valid");
+    TEST_ASSERT(iddfsRes.moves == bfsRes.moves, "IDDFS move count must equal BFS move count on sample maze");
+    TEST_ASSERT(iddfsRes.moves == static_cast<int>(iddfsRes.path.size()) - 1, "IDDFS moves == path.size() - 1");
+    TEST_ASSERT(iddfsRes.totalCost == graph.calculateCost(iddfsRes.path, maze), "IDDFS totalCost matches calculateCost");
+
+    // Open 8x8 grid with obstacles
+    Maze openMaze(8, 8);
+    vector<vector<int>> grid(8, vector<int>(8, 0));
+    grid[0][0] = 2; grid[7][7] = 3;
+    grid[2][2] = 1; grid[2][3] = 1; grid[2][4] = 1; grid[2][5] = 1;
+    grid[5][2] = 1; grid[5][3] = 1; grid[5][4] = 1; grid[5][5] = 1;
+    openMaze.setGrid(grid, {0, 0}, {7, 7});
+    graph.buildGraph(openMaze);
+    TEST_ASSERT(graph.runIDDFS(openMaze).moves == graph.runBFS(openMaze).moves,
+                "IDDFS move count equals BFS move count on 8x8 maze");
+
+    // Checkpoints
+    Maze cpMaze(4, 4);
+    cpMaze.setGrid({
+        {2, 0, 4, 0},
+        {1, 1, 1, 0},
+        {0, 4, 0, 0},
+        {0, 0, 0, 3}
+    }, {0, 0}, {3, 3});
+    graph.buildGraph(cpMaze);
+    AlgorithmResult cpRes = graph.runIDDFS(cpMaze);
+    TEST_ASSERT(cpRes.found && cpRes.moves == graph.runBFS(cpMaze).moves,
+                "IDDFS handles checkpoints and matches BFS moves");
+
+    // source == destination
+    Maze sameMaze(3, 3);
+    sameMaze.setGrid({{2, 0, 0}, {0, 0, 0}, {0, 0, 0}}, {0, 0}, {0, 0});
+    graph.buildGraph(sameMaze);
+    AlgorithmResult sameRes = graph.runIDDFS(sameMaze);
+    TEST_ASSERT(sameRes.found && sameRes.moves == 0 && sameRes.totalCost == 0 && sameRes.path.size() == 1,
+                "IDDFS handles source == destination");
+
+    // Unreachable & wall destination
+    Maze blockedMaze(5, 5);
+    blockedMaze.setGrid({
+        {2, 1, 0, 0, 0},
+        {1, 1, 0, 0, 0},
+        {0, 0, 0, 1, 1},
+        {0, 0, 0, 1, 3},
+        {0, 0, 0, 1, 1}
+    }, {0, 0}, {3, 4});
+    graph.buildGraph(blockedMaze);
+    AlgorithmResult blockedRes = graph.runIDDFS(blockedMaze);
+    TEST_ASSERT(!blockedRes.found && blockedRes.path.empty() && blockedRes.moves == 0 && blockedRes.totalCost == 0,
+                "IDDFS stops cleanly on unreachable destination");
+
+    blockedMaze.setCell(3, 4, 1);
+    graph.buildGraph(blockedMaze);
+    TEST_ASSERT(!graph.runIDDFS(blockedMaze).found, "IDDFS rejects wall destination");
+}
+
+void testBidirectionalBFSAlgorithm()
+{
+    cout << "Testing: Bidirectional BFS..." << endl;
+    Maze maze(7, 7);
+    maze.createSampleMaze();
+
+    Graph graph(49);
+    graph.buildGraph(maze);
+
+    AlgorithmResult bfsRes = graph.runBFS(maze);
+    AlgorithmResult biRes = graph.runBidirectionalBFS(maze);
+
+    TEST_ASSERT(biRes.found == true, "Bidirectional BFS should find a route on sample maze");
+    TEST_ASSERT(biRes.algorithm == AlgorithmType::BidirectionalBFS, "Bidirectional BFS algorithm matches");
+    TEST_ASSERT(isValidMazePath(biRes.path, maze), "Bidirectional BFS path is valid");
+    TEST_ASSERT(biRes.moves == bfsRes.moves, "Bidirectional BFS move count must equal BFS move count on sample maze");
+    TEST_ASSERT(biRes.moves == static_cast<int>(biRes.path.size()) - 1, "Bidirectional BFS moves == path.size() - 1");
+    TEST_ASSERT(biRes.totalCost == graph.calculateCost(biRes.path, maze), "Bidirectional BFS totalCost matches calculateCost");
+
+    // Open 8x8 grid with obstacles
+    Maze openMaze(8, 8);
+    vector<vector<int>> grid(8, vector<int>(8, 0));
+    grid[0][0] = 2; grid[7][7] = 3;
+    grid[2][2] = 1; grid[2][3] = 1; grid[2][4] = 1; grid[2][5] = 1;
+    grid[5][2] = 1; grid[5][3] = 1; grid[5][4] = 1; grid[5][5] = 1;
+    openMaze.setGrid(grid, {0, 0}, {7, 7});
+    graph.buildGraph(openMaze);
+    TEST_ASSERT(graph.runBidirectionalBFS(openMaze).moves == graph.runBFS(openMaze).moves,
+                "Bidirectional BFS move count equals BFS move count on 8x8 maze");
+
+    // Checkpoints
+    Maze cpMaze(4, 4);
+    cpMaze.setGrid({
+        {2, 0, 4, 0},
+        {1, 1, 1, 0},
+        {0, 4, 0, 0},
+        {0, 0, 0, 3}
+    }, {0, 0}, {3, 3});
+    graph.buildGraph(cpMaze);
+    AlgorithmResult cpRes = graph.runBidirectionalBFS(cpMaze);
+    TEST_ASSERT(cpRes.found && cpRes.moves == graph.runBFS(cpMaze).moves,
+                "Bidirectional BFS handles checkpoints and matches BFS moves");
+
+    // Adjacent source and destination (1 move)
+    Maze adjMaze(2, 2);
+    adjMaze.setGrid({{2, 3}, {0, 0}}, {0, 0}, {0, 1});
+    graph.buildGraph(adjMaze);
+    AlgorithmResult adjRes = graph.runBidirectionalBFS(adjMaze);
+    TEST_ASSERT(adjRes.found && adjRes.moves == 1 && isValidMazePath(adjRes.path, adjMaze),
+                "Bidirectional BFS handles adjacent source and destination");
+
+    // source == destination
+    Maze sameMaze(3, 3);
+    sameMaze.setGrid({{2, 0, 0}, {0, 0, 0}, {0, 0, 0}}, {0, 0}, {0, 0});
+    graph.buildGraph(sameMaze);
+    AlgorithmResult sameRes = graph.runBidirectionalBFS(sameMaze);
+    TEST_ASSERT(sameRes.found && sameRes.moves == 0 && sameRes.totalCost == 0 && sameRes.path.size() == 1,
+                "Bidirectional BFS handles source == destination");
+
+    // Unreachable & wall destination
+    Maze blockedMaze(5, 5);
+    blockedMaze.setGrid({
+        {2, 1, 0, 0, 0},
+        {1, 1, 0, 0, 0},
+        {0, 0, 0, 1, 1},
+        {0, 0, 0, 1, 3},
+        {0, 0, 0, 1, 1}
+    }, {0, 0}, {3, 4});
+    graph.buildGraph(blockedMaze);
+    AlgorithmResult blockedRes = graph.runBidirectionalBFS(blockedMaze);
+    TEST_ASSERT(!blockedRes.found && blockedRes.path.empty() && blockedRes.moves == 0 && blockedRes.totalCost == 0,
+                "Bidirectional BFS handles unreachable destination");
+
+    blockedMaze.setCell(3, 4, 1);
+    graph.buildGraph(blockedMaze);
+    TEST_ASSERT(!graph.runBidirectionalBFS(blockedMaze).found, "Bidirectional BFS rejects wall destination");
+}
+
 int main()
 {
     cout << "========================================" << endl;
@@ -467,6 +863,11 @@ int main()
     testTerrainCostAndBoundarySafety();
     testEmptyCollectionsAndEdgeCases();
     testDimensionChangeAndDynamicRebuild();
+    testAStarAlgorithm();
+    testGreedyBestFirstAlgorithm();
+    testBellmanFordAlgorithm();
+    testIDDFSAlgorithm();
+    testBidirectionalBFSAlgorithm();
 
     cout << "========================================" << endl;
     cout << "RESULTS: " << testsPassed << " / " << testsTotal << " assertions passed." << endl;

@@ -97,7 +97,7 @@ StatisticsPanel::StatisticsPanel(QWidget *parent)
     gGrid->addWidget(storedRoutesLabel, 3, 1);
 
     gGrid->addWidget(makeLabel("Data Structures:"), 4, 0);
-    QLabel *dsaList = new QLabel("Linked List, Hash Table, BST, Min-Heap, Merge/Quick Sort", this);
+    QLabel *dsaList = new QLabel("Adjacency List, Linked List, Min-Heap, Merge/Quick Sort", this);
     dsaList->setProperty("role", "caption");
     gGrid->addWidget(dsaList, 4, 1);
 
@@ -113,8 +113,12 @@ StatisticsPanel::StatisticsPanel(QWidget *parent)
     complexityTable->setColumnCount(4);
     complexityTable->setHorizontalHeaderLabels({"Algorithm / Structure", "Time (Best / Avg)", "Time (Worst)", "Space Complexity"});
     complexityTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    complexityTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Interactive);
+    complexityTable->setColumnWidth(0, 270);
     complexityTable->verticalHeader()->setVisible(false);
-    complexityTable->verticalHeader()->setDefaultSectionSize(28);
+    complexityTable->verticalHeader()->setMinimumSectionSize(38);
+    complexityTable->verticalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    complexityTable->setShowGrid(true);
     complexityTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
     complexityTable->setAlternatingRowColors(true);
     compLayout->addWidget(complexityTable);
@@ -185,10 +189,13 @@ void StatisticsPanel::populateComplexityTable()
         {"Breadth-First Search (BFS)", "O(V + E)", "O(V + E)", "O(V)"},
         {"Dijkstra's Algorithm (Min-Heap)", "O((V + E) log V)", "O((V + E) log V)", "O(V)"},
         {"Depth-First Search (DFS)", "O(V + E)", "O(V + E)", "O(V)"},
-        {"Hash Table Search (Linear Probing)", "O(1)", "O(N)", "O(Capacity)"},
-        {"Binary Search Tree Search", "O(log N)", "O(N)", "O(N)"},
-        {"Merge Sort (by Cost)", "O(N log N)", "O(N log N)", "O(N)"},
-        {"Quick Sort (by Moves)", "O(N log N)", "O(N²)", "O(log N)"},
+        {"A* Search (f = g + h)", "O((V + E) log V)", "O((V + E) log V)", "O(V)"},
+        {"Greedy Best-First (h only)", "O((V + E) log V)", "O((V + E) log V)", "O(V)"},
+        {"Bellman-Ford (Edge Relaxation)", "O(V + E) early", "O(V * E)", "O(V)"},
+        {"Iterative Deepening DFS (IDDFS)", "O(b^d)", "O(V * (V + E))", "O(V)"},
+        {"Bidirectional BFS", "O(b^(d/2))", "O(V + E)", "O(V)"},
+        {"Merge Sort (by Cost in History)", "O(N log N)", "O(N log N)", "O(N)"},
+        {"Quick Sort (by Moves in History)", "O(N log N)", "O(N²)", "O(log N)"},
         {"Adjacency List Graph", "O(1) insert", "O(V + E) scan", "O(V + E)"}
     };
 

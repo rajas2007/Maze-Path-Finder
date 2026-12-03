@@ -5,6 +5,7 @@
 #include <QTableWidget>
 #include <QLabel>
 #include <QPushButton>
+#include <vector>
 #include "Maze.h"
 #include "Graph.h"
 
@@ -19,19 +20,20 @@ public:
 
 signals:
     void showRouteRequested(const AlgorithmResult &result);
+    void previewRouteRequested(const AlgorithmResult &result);
 
 private slots:
-    void onShowBFSClicked();
-    void onShowDijkstraClicked();
+    void onShowSelectedClicked();
+    void onRowClicked(int row, int column);
+    void onRowDoubleClicked(int row, int column);
+    void onSelectionChanged();
 
 private:
     QTableWidget *table;
     QLabel *summaryLabel;
-    QPushButton *btnShowBFS;
-    QPushButton *btnShowDijkstra;
+    QPushButton *btnShowSelected;
 
-    AlgorithmResult bfsResult;
-    AlgorithmResult dijkstraResult;
+    std::vector<AlgorithmResult> results;
 };
 
 #endif // COMPARISON_PANEL_H

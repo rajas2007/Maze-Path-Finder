@@ -6,6 +6,9 @@
 #include <QStatusBar>
 #include <QLabel>
 #include <QPushButton>
+#include <QFrame>
+#include <QScrollArea>
+#include <QTabBar>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent),
@@ -37,31 +40,49 @@ MainWindow::~MainWindow()
 
 void MainWindow::setupUi()
 {
-    setWindowTitle("Maze Path Finder & Rescue Planning System V2 — DSA Visualizer");
-    resize(1280, 880);
-    setMinimumSize(1024, 700);
+    setWindowTitle("Maze Path Finder & Rescue Planning System V2 — Pathfinding Studio");
+    resize(1400, 900);
+    setMinimumSize(1120, 720);
 
     QWidget *centralWidget = new QWidget(this);
     centralWidget->setObjectName("centralWidget");
+    centralWidget->setAttribute(Qt::WA_StyledBackground, true);
     QVBoxLayout *rootLayout = new QVBoxLayout(centralWidget);
     rootLayout->setContentsMargins(14, 12, 14, 10);
-    rootLayout->setSpacing(10);
+    rootLayout->setSpacing(12);
 
-    // --- Header Banner ---
-    QWidget *headerBanner = new QWidget(centralWidget);
+    // --- Top Header Banner ---
+    QFrame *headerBanner = new QFrame(centralWidget);
     headerBanner->setObjectName("headerBanner");
     QHBoxLayout *headerLayout = new QHBoxLayout(headerBanner);
-    headerLayout->setContentsMargins(14, 10, 14, 10);
+    headerLayout->setContentsMargins(16, 10, 16, 10);
+    headerLayout->setSpacing(12);
 
+    QLabel *brandBadge = new QLabel("MP", headerBanner);
+    brandBadge->setObjectName("brandBadge");
+    brandBadge->setFixedSize(32, 32);
+    brandBadge->setAlignment(Qt::AlignCenter);
+    headerLayout->addWidget(brandBadge);
+
+    QVBoxLayout *titleCol = new QVBoxLayout();
+    titleCol->setContentsMargins(0, 0, 0, 0);
+    titleCol->setSpacing(1);
     QLabel *titleLabel = new QLabel("Maze Path Finder & Rescue Planning System", headerBanner);
     titleLabel->setObjectName("appTitle");
-
-    QLabel *subLabel = new QLabel("Data Structures & Algorithms Visualizer | C++17 Core & Qt Widgets", headerBanner);
+    QLabel *subLabel = new QLabel("Pathfinding & Data Structures Studio  |  C++17 & Qt5", headerBanner);
     subLabel->setObjectName("appSubtitle");
-
-    headerLayout->addWidget(titleLabel);
-    headerLayout->addWidget(subLabel);
+    titleCol->addWidget(titleLabel);
+    titleCol->addWidget(subLabel);
+    headerLayout->addLayout(titleCol);
     headerLayout->addStretch();
+
+    QLabel *algoCountPill = new QLabel("8 Algorithms", headerBanner);
+    algoCountPill->setProperty("role", "headerPill");
+    headerLayout->addWidget(algoCountPill);
+
+    gridInfoPill = new QLabel("7x7 · 49 vertices", headerBanner);
+    gridInfoPill->setProperty("role", "headerPill");
+    headerLayout->addWidget(gridInfoPill);
 
     QPushButton *btnHelp = new QPushButton("About", headerBanner);
     btnHelp->setProperty("variant", "subtle");
@@ -70,65 +91,103 @@ void MainWindow::setupUi()
 
     rootLayout->addWidget(headerBanner);
 
-    // --- Main Vertical Splitter ---
-    QSplitter *vertSplitter = new QSplitter(Qt::Vertical, this);
-    vertSplitter->setHandleWidth(5);
+    // --- Two-Zone Main Body: Left Control Rail + Spacious Workspace Tabs ---
+    QWidget *bodyWidget = new QWidget(centralWidget);
+    QHBoxLayout *bodyLayout = new QHBoxLayout(bodyWidget);
+    bodyLayout->setContentsMargins(0, 0, 0, 0);
+    bodyLayout->setSpacing(14);
 
-    // Upper Half: Left: Controls, Center: Maze Canvas, Right: Results & Legend
-    QWidget *upperWidget = new QWidget(vertSplitter);
-    QHBoxLayout *upperLayout = new QHBoxLayout(upperWidget);
-    upperLayout->setContentsMargins(0, 0, 0, 0);
-    upperLayout->setSpacing(12);
+    auto wrapSidebar = [](QWidget *parent, QWidget *content, int fixedWidth) {
+        QScrollArea *scroll = new QScrollArea(parent);
+        scroll->setWidgetResizable(true);
+        scroll->setFrameShape(QFrame::NoFrame);
+        scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        scroll->setFixedWidth(fixedWidth);
+        scroll->setWidget(content);
+        return scroll;
+    };
 
-    controlPanel = new ControlPanel(upperWidget);
-    controlPanel->setFixedWidth(298);
-    upperLayout->addWidget(controlPanel);
+    controlPanel = new ControlPanel(bodyWidget);
 
-    mazeWidget = new MazeWidget(upperWidget);
-    upperLayout->addWidget(mazeWidget, 1);
+    miniMazeCard = new QFrame(bodyWidget);
+    miniMazeCard->setProperty("role", "card");
+    QVBoxLayout *miniLayout = new QVBoxLayout(miniMazeCard);
+    miniLayout->setContentsMargins(10, 8, 10, 8);
+    miniLayout->setSpacing(6);
 
-    resultsPanel = new ResultsPanel(upperWidget);
-    resultsPanel->setFixedWidth(298);
-    upperLayout->addWidget(resultsPanel);
+    QHBoxLayout *miniHdrRow = new QHBoxLayout();
+    QLabel *miniTitle = new QLabel("MAZE PREVIEW", miniMazeCard);
+    miniTitle->setProperty("role", "sectionHeader");
+    QPushButton *btnExpandMaze = new QPushButton("Expand", miniMazeCard);
+    btnExpandMaze->setProperty("variant", "subtle");
+    connect(btnExpandMaze, &QPushButton::clicked, this, [this]() {
+        tabWidget->setCurrentIndex(0);
+    });
+    miniHdrRow->addWidget(miniTitle);
+    miniHdrRow->addStretch();
+    miniHdrRow->addWidget(btnExpandMaze);
+    miniLayout->addLayout(miniHdrRow);
 
-    vertSplitter->addWidget(upperWidget);
+    miniMazeWidget = new MazeWidget(miniMazeCard);
+    miniMazeWidget->setCompactMode(true);
+    miniMazeWidget->setFixedHeight(248);
+    miniLayout->addWidget(miniMazeWidget);
+    miniMazeCard->hide();
 
-    // Lower Half: Multi-tab Data Structure Inspector
-    tabWidget = new QTabWidget(vertSplitter);
+    QWidget *leftRailContainer = new QWidget(bodyWidget);
+    QVBoxLayout *leftRailLayout = new QVBoxLayout(leftRailContainer);
+    leftRailLayout->setContentsMargins(0, 0, 0, 0);
+    leftRailLayout->setSpacing(10);
+    leftRailLayout->addWidget(controlPanel);
+    leftRailLayout->addWidget(miniMazeCard);
+    leftRailLayout->addStretch();
 
+    bodyLayout->addWidget(wrapSidebar(bodyWidget, leftRailContainer, 326));
+
+    tabWidget = new QTabWidget(bodyWidget);
+    QFont tabFont("Segoe UI", 11);
+    tabFont.setWeight(QFont::DemiBold);
+    tabWidget->tabBar()->setFont(tabFont);
+    tabWidget->tabBar()->setExpanding(false);
+    tabWidget->tabBar()->setUsesScrollButtons(false);
+    tabWidget->tabBar()->setElideMode(Qt::ElideNone);
+
+    // Tab 0: Hero Maze Visualizer (Large Maze Canvas + Telemetry/Legend Sidebar)
+    QWidget *mazeTab = new QWidget(tabWidget);
+    QHBoxLayout *mazeTabLayout = new QHBoxLayout(mazeTab);
+    mazeTabLayout->setContentsMargins(14, 14, 14, 14);
+    mazeTabLayout->setSpacing(14);
+
+    mazeWidget = new MazeWidget(mazeTab);
+    mazeTabLayout->addWidget(mazeWidget, 1);
+
+    resultsPanel = new ResultsPanel(mazeTab);
+    mazeTabLayout->addWidget(wrapSidebar(mazeTab, resultsPanel, 330));
+
+    tabWidget->addTab(mazeTab, "Maze");
+
+    // Tabs 1-4: Spacious Full-Height Inspector & Comparison Views
     comparisonPanel = new ComparisonPanel(tabWidget);
-    tabWidget->addTab(comparisonPanel, "Comparison");
+    tabWidget->addTab(comparisonPanel, "Compare (8)");
 
     graphPanel = new GraphPanel(tabWidget);
-    tabWidget->addTab(graphPanel, "Graph Adjacency");
+    tabWidget->addTab(graphPanel, "Graph");
 
     historyPanel = new HistoryPanel(tabWidget);
-    tabWidget->addTab(historyPanel, "Route History");
-
-    hashTablePanel = new HashTablePanel(tabWidget);
-    tabWidget->addTab(hashTablePanel, "Hash Table");
-
-    bstPanel = new BSTPanel(tabWidget);
-    tabWidget->addTab(bstPanel, "Binary Search Tree");
-
-    sortingPanel = new SortingPanel(tabWidget);
-    tabWidget->addTab(sortingPanel, "Route Sorter");
+    tabWidget->addTab(historyPanel, "History");
 
     statisticsPanel = new StatisticsPanel(tabWidget);
-    tabWidget->addTab(statisticsPanel, "Statistics & Complexity");
+    tabWidget->addTab(statisticsPanel, "Complexity");
 
-    vertSplitter->addWidget(tabWidget);
-    vertSplitter->setStretchFactor(0, 5);
-    vertSplitter->setStretchFactor(1, 2);
-    vertSplitter->setSizes({550, 260});
-
-    rootLayout->addWidget(vertSplitter);
+    bodyLayout->addWidget(tabWidget, 1);
+    rootLayout->addWidget(bodyWidget, 1);
     setCentralWidget(centralWidget);
 
     // Status bar
     statusBar()->showMessage("Ready. Select an algorithm and click Run or Animate.");
 
     // Signal connections
+    connect(tabWidget, &QTabWidget::currentChanged, this, &MainWindow::onWorkspaceTabChanged);
     connect(controlPanel, &ControlPanel::runRequested, this, &MainWindow::onRunRequested);
     connect(controlPanel, &ControlPanel::animateRequested, this, &MainWindow::onAnimateRequested);
     connect(controlPanel, &ControlPanel::stepRequested, this, &MainWindow::onStepRequested);
@@ -141,7 +200,9 @@ void MainWindow::setupUi()
     connect(controlPanel, &ControlPanel::saveRouteRequested, this, &MainWindow::onSaveRouteRequested);
 
     connect(mazeWidget, &MazeWidget::cellClicked, this, &MainWindow::onCellClicked);
+    connect(miniMazeWidget, &MazeWidget::cellClicked, this, &MainWindow::onCellClicked);
     connect(comparisonPanel, &ComparisonPanel::showRouteRequested, this, &MainWindow::onShowRouteFromComparison);
+    connect(comparisonPanel, &ComparisonPanel::previewRouteRequested, this, &MainWindow::onPreviewRouteFromComparison);
     connect(historyPanel, &HistoryPanel::replayRouteRequested, this, &MainWindow::onReplayRouteFromHistory);
 }
 
@@ -152,12 +213,9 @@ void MainWindow::loadPreset(int presetIndex)
     currentResultSaved = false;
     lastSavedRouteId = -1;
 
-    // Clear stored route history and auxiliary indices on preset switch
+    // Clear stored route history on preset switch
     // to prevent cross-preset coordinate/vertex mismatches during replay.
     routeHistory.clear();
-    routeHash.clear();
-    routeBST.clear();
-    routeRecords.clear();
     nextRouteId = 1;
 
     if (presetIndex == 0)
@@ -204,11 +262,16 @@ void MainWindow::loadPreset(int presetIndex)
     }
 
     graph.buildGraph(maze);
-    mazeWidget->setMaze(maze);
+    syncMazeWidgetsMaze(maze);
     resultsPanel->reset();
     resultsPanel->setSelectedAlgorithm(controlPanel->getSelectedAlgorithm());
 
     syncAllPanels();
+    if (gridInfoPill)
+    {
+        gridInfoPill->setText(QString("%1x%2 · %3 vertices")
+                                  .arg(maze.getRows()).arg(maze.getCols()).arg(graph.getVertices()));
+    }
     statusBar()->showMessage(QString("Loaded maze preset %1. Graph rebuilt (%2 vertices).")
                                  .arg(presetIndex + 1).arg(graph.getVertices()));
 }
@@ -218,9 +281,6 @@ void MainWindow::syncAllPanels()
     comparisonPanel->updateComparison(maze, graph);
     graphPanel->setGraphData(maze, graph);
     historyPanel->updateHistory(routeHistory);
-    hashTablePanel->updateHashTable(routeHash);
-    bstPanel->updateBST(routeBST);
-    sortingPanel->setRoutes(routeRecords);
     statisticsPanel->updateStatistics(maze, graph, routeHistory.getCount());
 }
 
@@ -236,7 +296,7 @@ void MainWindow::onAlgorithmChanged(AlgorithmType algo)
         resultsPanel->reset();
     }
     resultsPanel->setSelectedAlgorithm(algo);
-    mazeWidget->clearAnimationState();
+    clearMazeWidgetsAnimation();
     statusBar()->showMessage(QString("Selected algorithm: %1 (Ready to run)").arg(getAlgorithmName(algo)));
 }
 
@@ -253,10 +313,88 @@ void MainWindow::onSpeedChanged(int intervalMs)
     }
 }
 
+AlgorithmResult MainWindow::executeAlgorithm(AlgorithmType algo)
+{
+    switch (algo)
+    {
+        case AlgorithmType::BFS:      return graph.runBFS(maze);
+        case AlgorithmType::Dijkstra: return graph.runDijkstra(maze);
+        case AlgorithmType::DFS:      return graph.runDFS(maze);
+        case AlgorithmType::AStar:           return graph.runAStar(maze);
+        case AlgorithmType::GreedyBestFirst: return graph.runGreedyBestFirst(maze);
+        case AlgorithmType::BellmanFord:     return graph.runBellmanFord(maze);
+        case AlgorithmType::IDDFS:            return graph.runIDDFS(maze);
+        case AlgorithmType::BidirectionalBFS: return graph.runBidirectionalBFS(maze);
+        default:                              return graph.runBFS(maze);
+    }
+}
+
+AlgorithmType MainWindow::algorithmFromName(const std::string &name) const
+{
+    if (name == "Dijkstra") return AlgorithmType::Dijkstra;
+    if (name == "DFS")      return AlgorithmType::DFS;
+    if (name == "A*")                return AlgorithmType::AStar;
+    if (name == "Greedy Best-First") return AlgorithmType::GreedyBestFirst;
+    if (name == "Bellman-Ford")      return AlgorithmType::BellmanFord;
+    if (name == "IDDFS")             return AlgorithmType::IDDFS;
+    if (name == "Bidirectional BFS") return AlgorithmType::BidirectionalBFS;
+    return AlgorithmType::BFS;
+}
+
+void MainWindow::syncMazeWidgetsMaze(const Maze &m)
+{
+    mazeWidget->setMaze(m);
+    miniMazeWidget->setMaze(m);
+}
+
+void MainWindow::clearMazeWidgetsAnimation()
+{
+    mazeWidget->clearAnimationState();
+    miniMazeWidget->clearAnimationState();
+}
+
+void MainWindow::setMazeWidgetsVisited(const std::vector<int> &visitedOrder)
+{
+    mazeWidget->setVisitedCells(visitedOrder);
+    miniMazeWidget->setVisitedCells(visitedOrder);
+}
+
+void MainWindow::addMazeWidgetsVisited(int vertex)
+{
+    mazeWidget->addVisitedCell(vertex);
+    miniMazeWidget->addVisitedCell(vertex);
+}
+
+void MainWindow::setMazeWidgetsCurrent(int vertex)
+{
+    mazeWidget->setCurrentCell(vertex);
+    miniMazeWidget->setCurrentCell(vertex);
+}
+
+void MainWindow::setMazeWidgetsFinalPath(const std::vector<int> &path)
+{
+    mazeWidget->setFinalPath(path);
+    miniMazeWidget->setFinalPath(path);
+}
+
+void MainWindow::setMazeWidgetsDistance(int vertex, int dist)
+{
+    mazeWidget->setCellDistance(vertex, dist);
+    miniMazeWidget->setCellDistance(vertex, dist);
+}
+
+void MainWindow::onWorkspaceTabChanged(int index)
+{
+    bool showMini = (index != 0);
+    miniMazeCard->setVisible(showMini);
+    controlPanel->setCompactMode(showMini);
+}
+
 void MainWindow::onRunRequested()
 {
     onStopRequested();
-    mazeWidget->clearAnimationState();
+    tabWidget->setCurrentIndex(0);
+    clearMazeWidgetsAnimation();
     currentResultSaved = false;
     lastSavedRouteId = -1;
 
@@ -264,41 +402,23 @@ void MainWindow::onRunRequested()
     resultsPanel->setSelectedAlgorithm(algo);
     statusBar()->showMessage(QString("Executing %1...").arg(getAlgorithmName(algo)));
 
-    if (algo == AlgorithmType::BFS)
-    {
-        activeResult = graph.runBFS(maze);
-    }
-    else if (algo == AlgorithmType::Dijkstra)
-    {
-        activeResult = graph.runDijkstra(maze);
-    }
-    else
-    {
-        activeResult = graph.runDFS(maze);
-    }
+    activeResult = executeAlgorithm(algo);
 
-    mazeWidget->setVisitedCells(activeResult.visitedOrder);
+    setMazeWidgetsVisited(activeResult.visitedOrder);
 
-    if (algo == AlgorithmType::Dijkstra)
+    for (const auto &ev : activeResult.events)
     {
-        for (const auto &ev : activeResult.events)
-        {
-            if (ev.type == EventType::DistanceUpdated)
-                mazeWidget->setCellDistance(ev.vertex, ev.distance);
-        }
+        if (ev.type == EventType::DistanceUpdated)
+            setMazeWidgetsDistance(ev.vertex, ev.distance);
     }
 
     if (activeResult.found)
     {
-        mazeWidget->setFinalPath(activeResult.path);
-        bool hashOk = true;
-        saveCurrentRoute(&hashOk);
+        setMazeWidgetsFinalPath(activeResult.path);
+        saveCurrentRoute();
         resultsPanel->displayResult(activeResult, lastSavedRouteId);
-        if (hashOk)
-        {
-            statusBar()->showMessage(QString("%1 route found: %2 moves, cost %3.")
-                                         .arg(getAlgorithmName(algo)).arg(activeResult.moves).arg(activeResult.totalCost));
-        }
+        statusBar()->showMessage(QString("%1 route found: %2 moves, cost %3.")
+                                     .arg(getAlgorithmName(algo)).arg(activeResult.moves).arg(activeResult.totalCost));
     }
     else
     {
@@ -311,6 +431,7 @@ void MainWindow::onRunRequested()
 
 void MainWindow::onAnimateRequested()
 {
+    tabWidget->setCurrentIndex(0);
     if (isPaused)
     {
         isPaused = false;
@@ -320,23 +441,12 @@ void MainWindow::onAnimateRequested()
         return;
     }
 
-    mazeWidget->clearAnimationState();
+    clearMazeWidgetsAnimation();
     currentResultSaved = false;
     lastSavedRouteId = -1;
     AlgorithmType algo = controlPanel->getSelectedAlgorithm();
 
-    if (algo == AlgorithmType::BFS)
-    {
-        activeResult = graph.runBFS(maze);
-    }
-    else if (algo == AlgorithmType::Dijkstra)
-    {
-        activeResult = graph.runDijkstra(maze);
-    }
-    else
-    {
-        activeResult = graph.runDFS(maze);
-    }
+    activeResult = executeAlgorithm(algo);
 
     currentEventIndex = 0;
     isAnimating = true;
@@ -352,15 +462,14 @@ void MainWindow::onAnimateRequested()
 
 void MainWindow::onStepRequested()
 {
+    tabWidget->setCurrentIndex(0);
     if (!isAnimating)
     {
-        mazeWidget->clearAnimationState();
+        clearMazeWidgetsAnimation();
         currentResultSaved = false;
         lastSavedRouteId = -1;
         AlgorithmType algo = controlPanel->getSelectedAlgorithm();
-        if (algo == AlgorithmType::BFS) activeResult = graph.runBFS(maze);
-        else if (algo == AlgorithmType::Dijkstra) activeResult = graph.runDijkstra(maze);
-        else activeResult = graph.runDFS(maze);
+        activeResult = executeAlgorithm(algo);
 
         currentEventIndex = 0;
         isAnimating = true;
@@ -410,7 +519,7 @@ void MainWindow::onResetRequested()
     activeResult.clear();
     currentResultSaved = false;
     lastSavedRouteId = -1;
-    mazeWidget->clearAnimationState();
+    clearMazeWidgetsAnimation();
     resultsPanel->reset();
     statusBar()->showMessage("Maze visual state reset.");
 }
@@ -438,17 +547,13 @@ void MainWindow::finalizeCompletedRun()
 
     if (activeResult.found)
     {
-        mazeWidget->setFinalPath(activeResult.path);
-        bool hashOk = true;
-        saveCurrentRoute(&hashOk);
+        setMazeWidgetsFinalPath(activeResult.path);
+        saveCurrentRoute();
         resultsPanel->displayResult(activeResult, lastSavedRouteId);
-        if (hashOk)
-        {
-            statusBar()->showMessage(QString("%1 completed. Route found: %2 moves, cost %3.")
-                                         .arg(getAlgorithmName(activeResult.algorithm))
-                                         .arg(activeResult.moves)
-                                         .arg(activeResult.totalCost));
-        }
+        statusBar()->showMessage(QString("%1 completed. Route found: %2 moves, cost %3.")
+                                     .arg(getAlgorithmName(activeResult.algorithm))
+                                     .arg(activeResult.moves)
+                                     .arg(activeResult.totalCost));
     }
     else
     {
@@ -468,25 +573,25 @@ void MainWindow::processAlgorithmEvent(const AlgorithmEvent &ev)
             break;
 
         case EventType::CellVisited:
-            mazeWidget->addVisitedCell(ev.vertex);
+            addMazeWidgetsVisited(ev.vertex);
             statusBar()->showMessage(QString::fromStdString(ev.message));
             break;
 
         case EventType::CellDiscovered:
-            mazeWidget->setCurrentCell(ev.vertex);
+            setMazeWidgetsCurrent(ev.vertex);
             break;
 
         case EventType::DistanceUpdated:
-            mazeWidget->setCellDistance(ev.vertex, ev.distance);
+            setMazeWidgetsDistance(ev.vertex, ev.distance);
             statusBar()->showMessage(QString("Distance updated: vertex %1 = %2").arg(ev.vertex).arg(ev.distance));
             break;
 
         case EventType::CellBacktracked:
-            mazeWidget->setCurrentCell(ev.vertex);
+            setMazeWidgetsCurrent(ev.vertex);
             break;
 
         case EventType::PathReconstructed:
-            mazeWidget->setFinalPath(activeResult.path);
+            setMazeWidgetsFinalPath(activeResult.path);
             break;
 
         case EventType::NoPathFound:
@@ -508,21 +613,17 @@ void MainWindow::onSaveRouteRequested()
 
     if (currentResultSaved)
     {
-        statusBar()->showMessage(QString("Route #%1 is already saved to History, Hash Table, and BST.")
+        statusBar()->showMessage(QString("Route #%1 is already saved to Route History.")
                                      .arg(lastSavedRouteId));
         return;
     }
 
     if (activeResult.found && !activeResult.path.empty())
     {
-        bool hashOk = true;
-        saveCurrentRoute(&hashOk);
+        saveCurrentRoute();
         resultsPanel->displayResult(activeResult, lastSavedRouteId);
-        if (hashOk)
-        {
-            statusBar()->showMessage(QString("Route #%1 saved to Linked List, Hash Table, and BST.")
-                                         .arg(lastSavedRouteId));
-        }
+        statusBar()->showMessage(QString("Route #%1 saved to Route History.")
+                                     .arg(lastSavedRouteId));
     }
     else
     {
@@ -530,7 +631,7 @@ void MainWindow::onSaveRouteRequested()
     }
 }
 
-bool MainWindow::saveCurrentRoute(bool *hashInsertedOut)
+bool MainWindow::saveCurrentRoute()
 {
     if (currentResultSaved || !activeResult.found || activeResult.path.empty())
         return false;
@@ -539,31 +640,11 @@ bool MainWindow::saveCurrentRoute(bool *hashInsertedOut)
     std::string algoName = getAlgorithmName(activeResult.algorithm);
 
     routeHistory.addRoute(rId, activeResult.path, activeResult.moves, activeResult.totalCost, algoName);
-    bool hashOk = routeHash.insert(rId, algoName, activeResult.totalCost);
-    routeBST.insert(rId, activeResult.totalCost, algoName);
-
-    RouteRecord rec;
-    rec.routeId = rId;
-    rec.algorithm = algoName;
-    rec.moves = activeResult.moves;
-    rec.cost = activeResult.totalCost;
-    routeRecords.push_back(rec);
 
     currentResultSaved = true;
     lastSavedRouteId = rId;
 
-    if (hashInsertedOut)
-        *hashInsertedOut = hashOk;
-
     syncAllPanels();
-
-    if (!hashOk)
-    {
-        statusBar()->showMessage(
-            QString("Route #%1 saved to History & BST (Hash Table is full at %2/%2 slots).")
-                .arg(rId)
-                .arg(routeHash.getCapacity()));
-    }
 
     return true;
 }
@@ -575,33 +656,39 @@ void MainWindow::onCellClicked(int vertex, int /*row*/, int /*col*/)
     statusBar()->showMessage(QString("Inspecting Vertex %1 in Graph Adjacency List.").arg(vertex));
 }
 
-void MainWindow::onShowRouteFromComparison(const AlgorithmResult &result)
+void MainWindow::onPreviewRouteFromComparison(const AlgorithmResult &result)
 {
     onStopRequested();
-    mazeWidget->clearAnimationState();
-    mazeWidget->setFinalPath(result.path);
+    clearMazeWidgetsAnimation();
+    setMazeWidgetsVisited(result.visitedOrder);
+    setMazeWidgetsFinalPath(result.path);
 
     activeResult = result;
     currentResultSaved = false;
     lastSavedRouteId = -1;
 
     resultsPanel->displayResult(result, -1);
-    statusBar()->showMessage(QString("Displaying %1 route from comparison (%2 moves, cost %3).")
+    statusBar()->showMessage(QString("Previewing %1 route (%2 moves, cost %3) in side Maze Preview.")
                                  .arg(getAlgorithmName(result.algorithm))
                                  .arg(result.moves)
                                  .arg(result.totalCost));
 }
 
+void MainWindow::onShowRouteFromComparison(const AlgorithmResult &result)
+{
+    onPreviewRouteFromComparison(result);
+    tabWidget->setCurrentIndex(0);
+}
+
 void MainWindow::onReplayRouteFromHistory(const RouteSnapshot &snapshot)
 {
     onStopRequested();
-    mazeWidget->clearAnimationState();
-    mazeWidget->setFinalPath(snapshot.path);
+    tabWidget->setCurrentIndex(0);
+    clearMazeWidgetsAnimation();
+    setMazeWidgetsFinalPath(snapshot.path);
 
     activeResult.clear();
-    if (snapshot.algorithm == "Dijkstra") activeResult.algorithm = AlgorithmType::Dijkstra;
-    else if (snapshot.algorithm == "DFS") activeResult.algorithm = AlgorithmType::DFS;
-    else activeResult.algorithm = AlgorithmType::BFS;
+    activeResult.algorithm = algorithmFromName(snapshot.algorithm);
 
     activeResult.found = !snapshot.path.empty();
     activeResult.path = snapshot.path;
@@ -638,10 +725,12 @@ void MainWindow::onHelpClicked()
         "<li><b>BFS:</b> Unweighted shortest path (minimizes moves) using a queue.</li>"
         "<li><b>Dijkstra:</b> Weighted minimum-cost path using a priority queue (min-heap).</li>"
         "<li><b>DFS:</b> Depth-first exploration with recursive traversal and backtracking.</li>"
-        "<li><b>Route History:</b> Stored using a custom singly linked list with deep copy.</li>"
-        "<li><b>Hash Table:</b> 10-slot hash table with linear probing collision resolution.</li>"
-        "<li><b>Binary Search Tree:</b> Keyed by route ID with in-order traversal and search path highlighting.</li>"
-        "<li><b>Sorting:</b> Merge Sort (by cost) and Quick Sort (by moves).</li>"
+        "<li><b>A*:</b> Informed search using f = g + h with Manhattan heuristic.</li>"
+        "<li><b>Greedy Best-First:</b> Heuristic-only search prioritized by Manhattan distance h.</li>"
+        "<li><b>Bellman-Ford:</b> Iterative edge relaxation (up to V-1 passes, early exit).</li>"
+        "<li><b>IDDFS:</b> Depth-limited DFS with increasing depth limits (min moves).</li>"
+        "<li><b>Bidirectional BFS:</b> Simultaneous level-by-level BFS from Source and Destination.</li>"
+        "<li><b>Route History:</b> Stored using a custom singly linked list with Merge/Quick Sort by cost or moves.</li>"
         "</ul>"
     );
 }
