@@ -5,11 +5,11 @@ using namespace std;
 
 Maze::Maze(int r, int c)
 {
-    rows = r;
-    cols = c;
+    rows = (r > 0) ? r : 7;
+    cols = (c > 0) ? c : 7;
 
-    grid.resize(rows, vector<int>(cols, 0));
-    pathOverlay.resize(rows, vector<bool>(cols, false));
+    grid.assign(rows, vector<int>(cols, 0));
+    pathOverlay.assign(rows, vector<bool>(cols, false));
 
     source = {0, 0};
     destination = {rows - 1, cols - 1};
@@ -92,49 +92,109 @@ void Maze::display()
     cout << ". = Normal Path (Cost 1)" << endl;
     cout << "2 = Difficult Path (Cost 2)" << endl;
     cout << "5 = Hazard Path (Cost 5)" << endl;
-    cout << "* = BFS Path" << endl;
+    cout << "* = Route Path" << endl;
 }
 
-void Maze::markPath(vector<int> path)
+void Maze::markPath(const vector<int> &path)
 {
     pathOverlay.assign(rows, vector<bool>(cols, false));
 
     for (int vertex : path)
     {
+        if (cols <= 0) continue;
         int row = vertex / cols;
         int col = vertex % cols;
 
-        pathOverlay[row][col] = true;
+        if (isValid(row, col))
+        {
+            pathOverlay[row][col] = true;
+        }
     }
 }
 
-Point Maze::getSource()
+void Maze::clearOverlay()
+{
+    pathOverlay.assign(rows, vector<bool>(cols, false));
+}
+
+const vector<vector<bool>>& Maze::getPathOverlay() const
+{
+    return pathOverlay;
+}
+
+Point Maze::getSource() const
 {
     return source;
 }
 
-Point Maze::getDestination()
+Point Maze::getDestination() const
 {
     return destination;
 }
 
-int Maze::getRows()
+void Maze::setSource(Point p)
+{
+    if (isValid(p.row, p.col))
+    {
+        source = p;
+    }
+}
+
+void Maze::setDestination(Point p)
+{
+    if (isValid(p.row, p.col))
+    {
+        destination = p;
+    }
+}
+
+int Maze::getRows() const
 {
     return rows;
 }
 
-int Maze::getCols()
+int Maze::getCols() const
 {
     return cols;
 }
 
-int Maze::getCell(int row, int col)
+bool Maze::isValid(int row, int col) const
 {
+    return row >= 0 && row < rows && col >= 0 && col < cols;
+}
+
+bool Maze::isWalkable(int row, int col) const
+{
+    if (!isValid(row, col))
+        return false;
+    return grid[row][col] != 1; // 1 is wall
+}
+
+int Maze::getCell(int row, int col) const
+{
+    if (!isValid(row, col))
+        return 1; // treat out-of-bounds as wall
     return grid[row][col];
 }
 
-int Maze::getCellCost(int row, int col)
+void Maze::setCell(int row, int col, int value)
 {
+    if (isValid(row, col))
+    {
+        grid[row][col] = value;
+    }
+}
+
+CellType Maze::getCellType(int row, int col) const
+{
+    return intToCellType(getCell(row, col));
+}
+
+int Maze::getCellCost(int row, int col) const
+{
+    if (!isValid(row, col))
+        return 1;
+
     int cell = grid[row][col];
 
     if (cell == 0 || cell == 2 || cell == 3 || cell == 4)
@@ -147,4 +207,19 @@ int Maze::getCellCost(int row, int col)
         return 5;
 
     return 1;
+}
+
+const vector<vector<int>>& Maze::getGrid() const
+{
+    return grid;
+}
+
+void Maze::setGrid(const vector<vector<int>>& newGrid, Point src, Point dst)
+{
+    grid = newGrid;
+    rows = static_cast<int>(grid.size());
+    cols = rows > 0 ? static_cast<int>(grid[0].size()) : 0;
+    pathOverlay.assign(rows, vector<bool>(cols, false));
+    source = src;
+    destination = dst;
 }

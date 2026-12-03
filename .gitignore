@@ -1,1 +1,29 @@
+# Binaries and build artifacts
+build/
+bin/
 *.exe
+*.o
+*.obj
+*.a
+*.dll
+*.so
+*.dylib
+
+# CMake generated files
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+ninja*
+*.ninja*
+.ninja_*
+
+# Qt MOC / UIC
+*_autogen/
+
+# IDE and Editor files
+.vscode/
+.idea/
+*.suo
+*.user
+*.user.*

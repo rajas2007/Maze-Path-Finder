@@ -1,0 +1,483 @@
+#include <iostream>
+#include <cassert>
+#include <vector>
+#include <string>
+#include <algorithm>
+
+#include "Maze.h"
+#include "Graph.h"
+#include "RouteHistory.h"
+#include "RouteHash.h"
+#include "RouteBST.h"
+#include "RouteSorter.h"
+
+using namespace std;
+
+int testsPassed = 0;
+int testsTotal = 0;
+
+#define TEST_ASSERT(cond, msg) \
+    do { \
+        testsTotal++; \
+        if (!(cond)) { \
+            cerr << "[FAILED] " << msg << " (" << __FILE__ << ":" << __LINE__ << ")" << endl; \
+            assert(cond); \
+        } else { \
+            testsPassed++; \
+            cout << "  [PASS] " << msg << endl; \
+        } \
+    } while(0)
+
+void testBFSFindingRoute()
+{
+    cout << "Testing: BFS finding a route on sample maze..." << endl;
+    Maze maze(7, 7);
+    maze.createSampleMaze();
+
+    Graph graph(49);
+    graph.buildGraph(maze);
+
+    AlgorithmResult result = graph.runBFS(maze);
+
+    TEST_ASSERT(result.found == true, "BFS should find a route on the sample maze");
+    TEST_ASSERT(result.moves == 12, "BFS move count should be 12 on sample maze");
+    TEST_ASSERT(result.totalCost == 20, "BFS total cost should be 20 on sample maze");
+    TEST_ASSERT(result.path.size() == 13, "BFS path should have 13 vertices");
+    TEST_ASSERT(!result.visitedOrder.empty(), "BFS visited order should not be empty");
+    TEST_ASSERT(!result.events.empty(), "BFS events sequence should not be empty");
+}
+
+void testDijkstraFindingMinimumWeightedCostRoute()
+{
+    cout << "Testing: Dijkstra finding minimum weighted-cost route..." << endl;
+    Maze maze(7, 7);
+    maze.createSampleMaze();
+
+    Graph graph(49);
+    graph.buildGraph(maze);
+
+    AlgorithmResult result = graph.runDijkstra(maze);
+
+    TEST_ASSERT(result.found == true, "Dijkstra should find a route on sample maze");
+    TEST_ASSERT(result.moves == 16, "Dijkstra moves should be 16 on sample maze");
+    TEST_ASSERT(result.totalCost == 18, "Dijkstra total cost should be 18 on sample maze");
+    TEST_ASSERT(result.totalCost < 20, "Dijkstra cost (18) should be strictly less than BFS cost (20)");
+    TEST_ASSERT(!result.events.empty(), "Dijkstra events should not be empty");
+}
+
+void testDFSTraversalAndRouteReporting()
+{
+    cout << "Testing: DFS traversal and route reporting..." << endl;
+    Maze maze(7, 7);
+    maze.createSampleMaze();
+
+    Graph graph(49);
+    graph.buildGraph(maze);
+
+    AlgorithmResult result = graph.runDFS(maze);
+
+    TEST_ASSERT(result.found == true, "DFS should reach the destination");
+    TEST_ASSERT(!result.visitedOrder.empty(), "DFS should report a visited traversal order");
+    TEST_ASSERT(!result.path.empty(), "DFS should report a reconstructed path");
+    TEST_ASSERT(result.moves > 0, "DFS moves should be greater than 0");
+    TEST_ASSERT(result.totalCost > 0, "DFS total cost should be calculated");
+}
+
+void testUnreachableDestination()
+{
+    cout << "Testing: Unreachable destination..." << endl;
+    Maze maze(5, 5);
+    // Create walled maze with no path
+    vector<vector<int>> blockedGrid = {
+        {2, 1, 0, 0, 0},
+        {1, 1, 0, 0, 0},
+        {0, 0, 0, 1, 1},
+        {0, 0, 0, 1, 3},
+        {0, 0, 0, 1, 1}
+    };
+    maze.setGrid(blockedGrid, {0, 0}, {3, 4});
+
+    Graph graph(25);
+    graph.buildGraph(maze);
+
+    AlgorithmResult bfsRes = graph.runBFS(maze);
+    TEST_ASSERT(bfsRes.found == false, "BFS should report not found for unreachable destination");
+    TEST_ASSERT(bfsRes.path.empty(), "BFS path should be empty on failure");
+    TEST_ASSERT(bfsRes.moves == 0, "BFS moves should be 0 on failure");
+    TEST_ASSERT(bfsRes.totalCost == 0, "BFS cost should be 0 on failure");
+
+    AlgorithmResult dijkstraRes = graph.runDijkstra(maze);
+    TEST_ASSERT(dijkstraRes.found == false, "Dijkstra should report not found for unreachable destination");
+    TEST_ASSERT(dijkstraRes.path.empty(), "Dijkstra path should be empty on failure");
+    TEST_ASSERT(dijkstraRes.moves == 0, "Dijkstra moves should be 0 on failure");
+    TEST_ASSERT(dijkstraRes.totalCost == 0, "Dijkstra cost should be 0 on failure");
+
+    AlgorithmResult dfsRes = graph.runDFS(maze);
+    TEST_ASSERT(dfsRes.found == false, "DFS should report not found for unreachable destination");
+    TEST_ASSERT(dfsRes.path.empty(), "DFS path should be empty on failure");
+}
+
+void testSuccessfulRunFollowedByUnsuccessfulRun()
+{
+    cout << "Testing: Successful run followed by unsuccessful run..." << endl;
+    Maze maze(7, 7);
+    maze.createSampleMaze();
+
+    Graph graph(49);
+    graph.buildGraph(maze);
+
+    // Run 1: Successful
+    AlgorithmResult r1 = graph.runBFS(maze);
+    TEST_ASSERT(r1.found == true, "Run 1 BFS should succeed");
+    TEST_ASSERT(graph.getLastBFSPath().size() == 13, "Last BFS path populated after Run 1");
+
+    // Block destination
+    maze.setCell(6, 6, 1); // Turn destination into wall
+    graph.buildGraph(maze);
+
+    // Run 2: Unsuccessful
+    AlgorithmResult r2 = graph.runBFS(maze);
+    TEST_ASSERT(r2.found == false, "Run 2 BFS should fail when destination is blocked");
+    TEST_ASSERT(r2.path.empty(), "Run 2 result path must be empty");
+    TEST_ASSERT(r2.moves == 0, "Run 2 result moves must be 0");
+    TEST_ASSERT(r2.totalCost == 0, "Run 2 result cost must be 0");
+    TEST_ASSERT(graph.getLastBFSPath().empty(), "Graph stored BFS path must be cleared on failure");
+
+    // Test Dijkstra clean state as well
+    maze.createSampleMaze();
+    graph.buildGraph(maze);
+    AlgorithmResult d1 = graph.runDijkstra(maze);
+    TEST_ASSERT(d1.found == true, "Run 1 Dijkstra should succeed");
+    TEST_ASSERT(graph.getLastDijkstraCost() == 18, "Stored Dijkstra cost is 18");
+
+    maze.setCell(6, 6, 1);
+    graph.buildGraph(maze);
+    AlgorithmResult d2 = graph.runDijkstra(maze);
+    TEST_ASSERT(d2.found == false, "Run 2 Dijkstra should fail");
+    TEST_ASSERT(d2.path.empty(), "Run 2 Dijkstra path must be empty");
+    TEST_ASSERT(graph.getLastDijkstraPath().empty(), "Graph stored Dijkstra path cleared on failure");
+    TEST_ASSERT(graph.getLastDijkstraCost() == 0, "Graph stored Dijkstra cost reset to 0 on failure");
+}
+
+void testGraphRebuildingWithoutDuplicatedEdges()
+{
+    cout << "Testing: Graph rebuilding without duplicated edges..." << endl;
+    Maze maze(7, 7);
+    maze.createSampleMaze();
+
+    Graph graph(49);
+    graph.buildGraph(maze);
+    int initialNeighborCount = static_cast<int>(graph.getNeighbors(0).size());
+
+    // Rebuild multiple times
+    graph.buildGraph(maze);
+    graph.buildGraph(maze);
+    int rebuiltNeighborCount = static_cast<int>(graph.getNeighbors(0).size());
+
+    TEST_ASSERT(initialNeighborCount == rebuiltNeighborCount,
+                "Neighbor count for vertex 0 must not change after repeated rebuilds");
+
+    // Check all vertices for duplicates
+    bool hasDuplicates = false;
+    for (int v = 0; v < graph.getVertices(); v++)
+    {
+        const auto &neighbors = graph.getNeighbors(v);
+        vector<int> sortedN = neighbors;
+        sort(sortedN.begin(), sortedN.end());
+        for (size_t i = 1; i < sortedN.size(); i++)
+        {
+            if (sortedN[i] == sortedN[i - 1])
+            {
+                hasDuplicates = true;
+                break;
+            }
+        }
+    }
+    TEST_ASSERT(!hasDuplicates, "Graph should have no duplicate edges after rebuilding");
+}
+
+void testCorrectMoveAndWeightedCostCalculations()
+{
+    cout << "Testing: Correct move and weighted-cost calculations..." << endl;
+    Maze maze(7, 7);
+    maze.createSampleMaze();
+
+    Graph graph(49);
+    graph.buildGraph(maze);
+
+    AlgorithmResult bfsRes = graph.runBFS(maze);
+    int calcBfsCost = graph.calculateCost(bfsRes.path, maze);
+    TEST_ASSERT(bfsRes.totalCost == calcBfsCost, "BFS cost in result must equal manual path cost calculation");
+    TEST_ASSERT(bfsRes.moves == static_cast<int>(bfsRes.path.size()) - 1, "BFS moves must equal path.size() - 1");
+
+    AlgorithmResult dijkstraRes = graph.runDijkstra(maze);
+    int calcDijkstraCost = graph.calculateCost(dijkstraRes.path, maze);
+    TEST_ASSERT(dijkstraRes.totalCost == calcDijkstraCost, "Dijkstra cost must equal manual path cost calculation");
+    TEST_ASSERT(dijkstraRes.moves == static_cast<int>(dijkstraRes.path.size()) - 1, "Dijkstra moves must equal path.size() - 1");
+}
+
+void testHashTableCollisionsAndCapacityExhaustion()
+{
+    cout << "Testing: Hash table collisions and capacity exhaustion..." << endl;
+    RouteHash ht;
+
+    // Keys that hash to the same bucket: 2, 12, 22 all have key % 10 == 2
+    bool ins1 = ht.insert(2, "BFS", 20);
+    bool ins2 = ht.insert(12, "Dijkstra", 18);
+    bool ins3 = ht.insert(22, "DFS", 25);
+
+    TEST_ASSERT(ins1 == true, "Insert key 2 succeeded");
+    TEST_ASSERT(ins2 == true, "Insert key 12 succeeded (collision resolved)");
+    TEST_ASSERT(ins3 == true, "Insert key 22 succeeded (collision resolved)");
+
+    HashLookupResult r1 = ht.find(2);
+    HashLookupResult r2 = ht.find(12);
+    HashLookupResult r3 = ht.find(22);
+
+    TEST_ASSERT(r1.found && r1.slotIndex == 2, "Key 2 found at slot 2");
+    TEST_ASSERT(r2.found && r2.slotIndex == 3, "Key 12 found at slot 3 via linear probe");
+    TEST_ASSERT(r3.found && r3.slotIndex == 4, "Key 22 found at slot 4 via linear probe");
+    TEST_ASSERT(r2.probes > 1, "Key 12 search required > 1 probe due to collision");
+
+    // Now fill the remaining 7 slots to exhaust capacity of 10
+    for (int i = 0; i < 7; i++)
+    {
+        int key = 30 + i; // Will find available slots
+        ht.insert(key, "BFS", 10 + i);
+    }
+
+    TEST_ASSERT(ht.getOccupiedCount() == 10, "Hash table should have all 10 slots filled");
+
+    // 11th insertion should fail gracefully
+    bool insOverflow = ht.insert(999, "Overflow", 99);
+    TEST_ASSERT(insOverflow == false, "Insertion into full hash table must return false");
+}
+
+void testBSTInsertionAndLookup()
+{
+    cout << "Testing: BST insertion and lookup..." << endl;
+    RouteBST bst;
+
+    bst.insert(5, 50, "BFS");
+    bst.insert(2, 20, "Dijkstra");
+    bst.insert(8, 80, "BFS");
+    bst.insert(1, 10, "DFS");
+    bst.insert(3, 30, "Dijkstra");
+
+    TEST_ASSERT(bst.getCount() == 5, "BST should have 5 nodes");
+
+    BSTSearchResult s1 = bst.find(3);
+    TEST_ASSERT(s1.found == true, "BST find existing key 3 should succeed");
+    TEST_ASSERT(s1.cost == 30, "BST found node cost matches");
+    TEST_ASSERT(s1.searchPath.size() == 3, "Search path for 3 should visit root(5), left(2), right(3)");
+    TEST_ASSERT(s1.searchPath[0] == 5 && s1.searchPath[1] == 2 && s1.searchPath[2] == 3, "Search path vertices match");
+
+    BSTSearchResult sNotFound = bst.find(99);
+    TEST_ASSERT(sNotFound.found == false, "BST find non-existing key should return false");
+
+    // In-order traversal must be sorted by routeId
+    vector<BSTNodeData> inOrder = bst.getInOrder();
+    TEST_ASSERT(inOrder.size() == 5, "In-order traversal should return 5 nodes");
+    bool sorted = true;
+    for (size_t i = 1; i < inOrder.size(); i++)
+    {
+        if (inOrder[i].routeId <= inOrder[i - 1].routeId)
+            sorted = false;
+    }
+    TEST_ASSERT(sorted, "In-order traversal of BST must produce sorted route IDs");
+}
+
+void testLinkedListRouteHistory()
+{
+    cout << "Testing: Linked-list route history..." << endl;
+    RouteHistory history;
+
+    TEST_ASSERT(history.getCount() == 0, "Initial history count is 0");
+
+    history.addRoute(1, {0, 1, 2}, 2, 5, "BFS");
+    history.addRoute(2, {0, 7, 14}, 2, 4, "Dijkstra");
+
+    TEST_ASSERT(history.getCount() == 2, "History count is 2 after two additions");
+
+    vector<RouteSnapshot> snapshot = history.getSnapshot();
+    TEST_ASSERT(snapshot.size() == 2, "Snapshot size is 2");
+    TEST_ASSERT(snapshot[0].routeId == 1 && snapshot[0].algorithm == "BFS", "First route snapshot is correct");
+    TEST_ASSERT(snapshot[1].routeId == 2 && snapshot[1].algorithm == "Dijkstra", "Second route snapshot is correct");
+
+    // Test copy constructor (deep copy)
+    {
+        RouteHistory copyHist = history;
+        TEST_ASSERT(copyHist.getCount() == 2, "Copied history has count 2");
+        copyHist.addRoute(3, {1, 2, 3}, 2, 6, "DFS");
+        TEST_ASSERT(copyHist.getCount() == 3, "Copied history modified to count 3");
+        TEST_ASSERT(history.getCount() == 2, "Original history unmodified (deep copy confirmed)");
+    }
+}
+
+void testMergeSortByCostAndQuickSortByMoves()
+{
+    cout << "Testing: Merge Sort by cost and Quick Sort by moves..." << endl;
+    RouteSorter sorter;
+
+    vector<RouteRecord> routes = {
+        {1, "BFS", 12, 20},
+        {2, "Dijkstra", 16, 18},
+        {3, "DFS", 25, 30},
+        {4, "Custom", 8, 25},
+        {5, "Test", 10, 15}
+    };
+
+    // Test Merge Sort by Cost
+    vector<RouteRecord> byCost = routes;
+    sorter.sortByCost(byCost);
+
+    TEST_ASSERT(byCost.size() == 5, "Merge sorted vector has correct size");
+    bool costSorted = true;
+    for (size_t i = 1; i < byCost.size(); i++)
+    {
+        if (byCost[i].cost < byCost[i - 1].cost)
+            costSorted = false;
+    }
+    TEST_ASSERT(costSorted, "Routes correctly sorted by cost ascending via Merge Sort");
+    TEST_ASSERT(byCost[0].cost == 15, "Minimum cost is 15");
+    TEST_ASSERT(byCost[4].cost == 30, "Maximum cost is 30");
+
+    // Test Quick Sort by Moves
+    vector<RouteRecord> byMoves = routes;
+    sorter.sortByMoves(byMoves);
+
+    TEST_ASSERT(byMoves.size() == 5, "Quick sorted vector has correct size");
+    bool movesSorted = true;
+    for (size_t i = 1; i < byMoves.size(); i++)
+    {
+        if (byMoves[i].moves < byMoves[i - 1].moves)
+            movesSorted = false;
+    }
+    TEST_ASSERT(movesSorted, "Routes correctly sorted by moves ascending via Quick Sort");
+    TEST_ASSERT(byMoves[0].moves == 8, "Minimum moves is 8");
+    TEST_ASSERT(byMoves[4].moves == 25, "Maximum moves is 25");
+}
+
+void testTerrainCostAndBoundarySafety()
+{
+    cout << "Testing: Terrain cost and boundary safety..." << endl;
+    Maze maze(7, 7);
+    maze.createSampleMaze();
+
+    // Verify cell types and costs on sample maze
+    TEST_ASSERT(maze.getCellType(0, 0) == CellType::Source, "Cell (0,0) is Source");
+    TEST_ASSERT(maze.getCellCost(0, 0) == 1, "Source cost is 1");
+    TEST_ASSERT(maze.getCellType(6, 6) == CellType::Destination, "Cell (6,6) is Destination");
+    TEST_ASSERT(maze.getCellCost(6, 6) == 1, "Destination cost is 1");
+    TEST_ASSERT(maze.getCellType(0, 2) == CellType::Difficult, "Cell (0,2) is Difficult Terrain");
+    TEST_ASSERT(maze.getCellCost(0, 2) == 2, "Difficult terrain cost is 2");
+    TEST_ASSERT(maze.getCellType(4, 4) == CellType::Hazard, "Cell (4,4) is Hazard Terrain");
+    TEST_ASSERT(maze.getCellCost(4, 4) == 5, "Hazard terrain cost is 5");
+    TEST_ASSERT(maze.getCellType(0, 3) == CellType::Wall, "Cell (0,3) is Wall");
+    TEST_ASSERT(!maze.isWalkable(0, 3), "Wall cell is not walkable");
+
+    // Out of bounds safety
+    TEST_ASSERT(!maze.isValid(-1, 0), "Negative row is invalid");
+    TEST_ASSERT(!maze.isValid(0, 7), "Col >= cols is invalid");
+    TEST_ASSERT(!maze.isWalkable(-1, -1), "Out of bounds is not walkable");
+    TEST_ASSERT(maze.getCell(-1, 0) == 1, "Out of bounds treated safely as wall");
+}
+
+void testEmptyCollectionsAndEdgeCases()
+{
+    cout << "Testing: Empty collections and edge cases..." << endl;
+
+    // Empty RouteHistory
+    RouteHistory emptyHistory;
+    TEST_ASSERT(emptyHistory.getCount() == 0, "Empty history count is 0");
+    TEST_ASSERT(emptyHistory.getSnapshot().empty(), "Empty history snapshot is empty");
+
+    // Empty RouteBST
+    RouteBST emptyBST;
+    TEST_ASSERT(emptyBST.getCount() == 0, "Empty BST count is 0");
+    TEST_ASSERT(emptyBST.getInOrder().empty(), "Empty BST in-order is empty");
+    BSTSearchResult emptySearch = emptyBST.find(1);
+    TEST_ASSERT(!emptySearch.found, "Search on empty BST returns not found");
+    TEST_ASSERT(emptySearch.searchPath.empty(), "Search path on empty BST is empty");
+
+    // Empty RouteHash
+    RouteHash emptyHash;
+    TEST_ASSERT(emptyHash.getOccupiedCount() == 0, "Empty hash table count is 0");
+    HashLookupResult emptyHashRes = emptyHash.find(5);
+    TEST_ASSERT(!emptyHashRes.found, "Search on empty hash table returns not found");
+
+    // Empty RouteSorter
+    RouteSorter sorter;
+    vector<RouteRecord> emptyRoutes;
+    sorter.sortByCost(emptyRoutes);
+    TEST_ASSERT(emptyRoutes.empty(), "Sorting empty routes by cost does not crash");
+    sorter.sortByMoves(emptyRoutes);
+    TEST_ASSERT(emptyRoutes.empty(), "Sorting empty routes by moves does not crash");
+
+    // Single item RouteSorter
+    vector<RouteRecord> singleRoute = {{1, "BFS", 5, 10}};
+    sorter.sortByCost(singleRoute);
+    TEST_ASSERT(singleRoute.size() == 1 && singleRoute[0].routeId == 1, "Single item sort by cost safe");
+    sorter.sortByMoves(singleRoute);
+    TEST_ASSERT(singleRoute.size() == 1 && singleRoute[0].routeId == 1, "Single item sort by moves safe");
+}
+
+void testDimensionChangeAndDynamicRebuild()
+{
+    cout << "Testing: Dimension change and dynamic rebuild..." << endl;
+    Maze maze(8, 8);
+    vector<vector<int>> grid(8, vector<int>(8, 0));
+    grid[0][0] = 2; // Source
+    grid[7][7] = 3; // Destination
+    // Add horizontal wall with one opening
+    for (int c = 0; c < 7; c++) grid[3][c] = 1;
+    maze.setGrid(grid, {0, 0}, {7, 7});
+
+    Graph graph(64);
+    graph.buildGraph(maze);
+
+    TEST_ASSERT(graph.getVertices() == 64, "Graph resized to 64 vertices for 8x8 maze");
+
+    AlgorithmResult bfsRes = graph.runBFS(maze);
+    TEST_ASSERT(bfsRes.found, "BFS finds route on dynamically rebuilt 8x8 maze");
+    TEST_ASSERT(bfsRes.moves == 14, "BFS moves on 8x8 corridor maze is 14");
+
+    AlgorithmResult dijkstraRes = graph.runDijkstra(maze);
+    TEST_ASSERT(dijkstraRes.found, "Dijkstra finds route on dynamically rebuilt 8x8 maze");
+    TEST_ASSERT(dijkstraRes.totalCost == 14, "Dijkstra cost is 14");
+}
+
+int main()
+{
+    cout << "========================================" << endl;
+    cout << "   RUNNING CORE DSA TESTS (PHASE ONE)" << endl;
+    cout << "========================================" << endl;
+
+    testBFSFindingRoute();
+    testDijkstraFindingMinimumWeightedCostRoute();
+    testDFSTraversalAndRouteReporting();
+    testUnreachableDestination();
+    testSuccessfulRunFollowedByUnsuccessfulRun();
+    testGraphRebuildingWithoutDuplicatedEdges();
+    testCorrectMoveAndWeightedCostCalculations();
+    testHashTableCollisionsAndCapacityExhaustion();
+    testBSTInsertionAndLookup();
+    testLinkedListRouteHistory();
+    testMergeSortByCostAndQuickSortByMoves();
+    testTerrainCostAndBoundarySafety();
+    testEmptyCollectionsAndEdgeCases();
+    testDimensionChangeAndDynamicRebuild();
+
+    cout << "========================================" << endl;
+    cout << "RESULTS: " << testsPassed << " / " << testsTotal << " assertions passed." << endl;
+    if (testsPassed == testsTotal)
+    {
+        cout << "[ALL TESTS PASSED SUCCESSFULLY]" << endl;
+        return 0;
+    }
+    else
+    {
+        cout << "[SOME TESTS FAILED]" << endl;
+        return 1;
+    }
+}

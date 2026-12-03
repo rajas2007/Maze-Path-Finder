@@ -15,7 +15,7 @@ int calculatePathCost(vector<int> path, Maze &maze)
 {
     int cost = 0;
 
-    for (int i = 1; i < path.size(); i++)
+    for (size_t i = 1; i < path.size(); i++)
     {
         int row = path[i] / maze.getCols();
         int col = path[i] % maze.getCols();
@@ -24,6 +24,18 @@ int calculatePathCost(vector<int> path, Maze &maze)
     }
 
     return cost;
+}
+
+static bool readIntInput(int &outValue, const string &errorMsg)
+{
+    if (!(cin >> outValue))
+    {
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << errorMsg << endl;
+        return false;
+    }
+    return true;
 }
 
 int main()
@@ -50,7 +62,7 @@ int main()
     vector<RouteRecord> routes;
 
     int routeId = 0;
-    int choice;
+    int choice = -1;
 
     int bfsMoves = -1;
     int bfsCost = -1;
@@ -83,14 +95,8 @@ int main()
 
         cout << endl;
         cout << "Enter your choice: ";
-        cin >> choice;
-
-        if (cin.fail())
+        if (!readIntInput(choice, "Invalid input."))
         {
-            cin.clear();
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-
-            cout << "Invalid input." << endl;
             continue;
         }
 
@@ -244,9 +250,10 @@ int main()
                 int id;
 
                 cout << "Enter Route ID: ";
-                cin >> id;
-
-                hashTable.search(id);
+                if (readIntInput(id, "Invalid Route ID. Please enter a numeric value."))
+                {
+                    hashTable.search(id);
+                }
 
                 break;
             }
@@ -262,9 +269,10 @@ int main()
                 int id;
 
                 cout << "Enter Route ID: ";
-                cin >> id;
-
-                bst.search(id);
+                if (readIntInput(id, "Invalid Route ID. Please enter a numeric value."))
+                {
+                    bst.search(id);
+                }
 
                 break;
             }

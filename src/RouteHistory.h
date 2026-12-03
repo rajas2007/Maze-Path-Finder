@@ -3,16 +3,24 @@
 
 #include <string>
 #include <vector>
-using namespace std;
 
 struct RouteNode
 {
     int routeId;
-    vector<int> path;
+    std::vector<int> path;
     int moves;
     int totalCost;
-    string algorithm;
+    std::string algorithm;
     RouteNode *next;
+};
+
+struct RouteSnapshot
+{
+    int routeId = 0;
+    std::vector<int> path;
+    int moves = 0;
+    int totalCost = 0;
+    std::string algorithm;
 };
 
 class RouteHistory
@@ -20,14 +28,24 @@ class RouteHistory
 private:
     RouteNode *head;
 
+    void copyFrom(const RouteHistory &other);
+
 public:
     RouteHistory();
+    ~RouteHistory();
+    RouteHistory(const RouteHistory &other);
+    RouteHistory& operator=(const RouteHistory &other);
 
-    void addRoute(int routeId, vector<int> path, int moves,
-                  int totalCost, string algorithm);
+    void clear();
 
-    void displayHistory();
-    int getCount();
+    void addRoute(int routeId, std::vector<int> path, int moves,
+                  int totalCost, std::string algorithm);
+
+    void displayHistory() const;
+    int getCount() const;
+
+    std::vector<RouteSnapshot> getSnapshot() const;
+    const RouteNode* getHead() const;
 };
 
-#endif
+#endif // ROUTE_HISTORY_H

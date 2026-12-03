@@ -2,12 +2,12 @@
 #define ROUTE_HASH_H
 
 #include <string>
-using namespace std;
+#include <vector>
 
 struct HashEntry
 {
     int routeId;
-    string algorithm;
+    std::string algorithm;
     int cost;
     bool occupied;
 
@@ -20,17 +20,37 @@ struct HashEntry
     }
 };
 
+struct HashLookupResult
+{
+    bool found = false;
+    int routeId = -1;
+    std::string algorithm;
+    int cost = 0;
+    int slotIndex = -1;
+    int probes = 0;
+};
+
 class RouteHash
 {
 private:
-    HashEntry table[10];
+    static const int TABLE_SIZE = 10;
+    HashEntry table[TABLE_SIZE];
 
-    int hashFunction(int key);
+    int hashFunction(int key) const;
 
 public:
-    void insert(int routeId, string algorithm, int cost);
+    RouteHash();
+
+    bool insert(int routeId, const std::string &algorithm, int cost);
+    HashLookupResult find(int routeId) const;
+
     void search(int routeId);
-    void display();
+    void display() const;
+
+    std::vector<HashEntry> getSlots() const;
+    int getCapacity() const { return TABLE_SIZE; }
+    int getOccupiedCount() const;
+    void clear();
 };
 
-#endif
+#endif // ROUTE_HASH_H

@@ -37,7 +37,7 @@ void RouteSorter::merge(vector<RouteRecord> &routes,
         j++;
     }
 
-    for (int k = 0; k < temp.size(); k++)
+    for (size_t k = 0; k < temp.size(); k++)
     {
         routes[left + k] = temp[k];
     }
@@ -60,7 +60,7 @@ void RouteSorter::mergeSort(vector<RouteRecord> &routes,
 void RouteSorter::sortByCost(vector<RouteRecord> &routes)
 {
     if (routes.size() > 1)
-        mergeSort(routes, 0, routes.size() - 1);
+        mergeSort(routes, 0, static_cast<int>(routes.size()) - 1);
 }
 
 int RouteSorter::partition(vector<RouteRecord> &routes,
@@ -104,10 +104,10 @@ void RouteSorter::quickSort(vector<RouteRecord> &routes,
 void RouteSorter::sortByMoves(vector<RouteRecord> &routes)
 {
     if (routes.size() > 1)
-        quickSort(routes, 0, routes.size() - 1);
+        quickSort(routes, 0, static_cast<int>(routes.size()) - 1);
 }
 
-void RouteSorter::display(vector<RouteRecord> routes)
+void RouteSorter::display(const vector<RouteRecord> &routes) const
 {
     if (routes.empty())
     {
@@ -119,7 +119,7 @@ void RouteSorter::display(vector<RouteRecord> routes)
     cout << endl;
     cout << "========== SORTED ROUTES ==========" << endl;
 
-    for (int i = 0; i < routes.size(); i++)
+    for (size_t i = 0; i < routes.size(); i++)
     {
         cout << "Route ID: " << routes[i].routeId
              << " | Algorithm: " << routes[i].algorithm
