@@ -4,6 +4,7 @@
 #include <QGridLayout>
 #include <QGroupBox>
 #include <QStyle>
+#include <QVariant>
 
 namespace {
 void repolishWidget(QWidget *w)
