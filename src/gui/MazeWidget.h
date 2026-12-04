@@ -2,6 +2,9 @@
 #define MAZE_WIDGET_H
 
 #include <QWidget>
+#include <QTimer>
+#include <QElapsedTimer>
+#include <QHash>
 #include <vector>
 #include <set>
 #include <map>
@@ -38,6 +41,9 @@ protected:
     QSize sizeHint() const override;
     QSize minimumSizeHint() const override;
 
+private slots:
+    void onAnimationTick();
+
 private:
     Maze maze;
     std::vector<int> visitedSequence;
@@ -49,6 +55,18 @@ private:
     int hoveredVertex;
     bool compactMode;
 
+    // 60 FPS visual interpolation state
+    QTimer *visualTimer;
+    QElapsedTimer visualClock;
+    QHash<int, qint64> cellAnimStartMs;
+    qreal cellPopDurationMs;
+    qreal cellCoolDurationMs;
+    bool pathAnimActive;
+    qint64 pathAnimStartMs;
+    qreal pathAnimDurationMs;
+    qreal pathDrawProgress;
+
+    void startVisualLoopIfNeeded();
     QRect getCellRect(int row, int col) const;
     int vertexAtPoint(const QPoint &pt) const;
 };

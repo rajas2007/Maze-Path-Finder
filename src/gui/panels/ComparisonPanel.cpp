@@ -110,19 +110,19 @@ void ComparisonPanel::updateComparison(Maze &maze, Graph &graph)
 
         QTableWidgetItem *foundItem = new QTableWidgetItem(res.found ? "Yes" : "No");
         foundItem->setTextAlignment(Qt::AlignCenter);
-        foundItem->setForeground(res.found ? QColor(110, 231, 183) : QColor(252, 165, 165));
+        foundItem->setForeground(res.found ? QColor(166, 227, 161) : QColor(243, 139, 168));
         table->setItem(row, 1, foundItem);
 
         QTableWidgetItem *movesItem = new QTableWidgetItem(res.found ? QString::number(res.moves) : "N/A");
         movesItem->setTextAlignment(Qt::AlignCenter);
         if (res.found && res.moves == minMoves)
-            movesItem->setForeground(QColor(125, 211, 252));
+            movesItem->setForeground(QColor(137, 180, 250));
         table->setItem(row, 2, movesItem);
 
         QTableWidgetItem *costItem = new QTableWidgetItem(res.found ? QString::number(res.totalCost) : "N/A");
         costItem->setTextAlignment(Qt::AlignCenter);
         if (res.found && res.totalCost == minCost)
-            costItem->setForeground(QColor(110, 231, 183));
+            costItem->setForeground(QColor(166, 227, 161));
         table->setItem(row, 3, costItem);
 
         QTableWidgetItem *expItem = new QTableWidgetItem(QString::number(res.exploredCount));

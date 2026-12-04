@@ -11,5 +11,13 @@
         <file>images/bellman_ford.png</file>
         <file>images/iddfs.png</file>
         <file>images/bidirectional_bfs.png</file>
+        <file>fonts/ChakraPetch-Light.ttf</file>
+        <file>fonts/ChakraPetch-Regular.ttf</file>
+        <file>fonts/ChakraPetch-Medium.ttf</file>
+        <file>fonts/ChakraPetch-SemiBold.ttf</file>
+        <file>fonts/ChakraPetch-Bold.ttf</file>
+        <file>fonts/ChakraPetch-Italic.ttf</file>
+        <file>fonts/ChakraPetch-SemiBoldItalic.ttf</file>
+        <file>fonts/ChakraPetch-BoldItalic.ttf</file>
     </qresource>
 </RCC>

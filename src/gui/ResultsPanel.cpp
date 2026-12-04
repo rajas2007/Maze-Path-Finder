@@ -23,8 +23,8 @@ QFrame* createStatTile(QWidget *parent, const QString &title, const char *accent
     tile->setProperty("role", "statCard");
     tile->setProperty("accent", accent);
     QVBoxLayout *v = new QVBoxLayout(tile);
-    v->setContentsMargins(10, 7, 10, 7);
-    v->setSpacing(1);
+    v->setContentsMargins(12, 8, 10, 8);
+    v->setSpacing(2);
 
     QLabel *lbl = new QLabel(title, tile);
     lbl->setProperty("role", "kpiLabel");
@@ -47,26 +47,33 @@ ResultsPanel::ResultsPanel(QWidget *parent)
 {
     QVBoxLayout *mainLayout = new QVBoxLayout(this);
     mainLayout->setContentsMargins(0, 0, 0, 0);
-    mainLayout->setSpacing(12);
+    mainLayout->setSpacing(10);
 
     // 1. Execution Telemetry Card
     QFrame *resultCard = new QFrame(this);
     resultCard->setProperty("role", "card");
     QVBoxLayout *resultVBox = new QVBoxLayout(resultCard);
-    resultVBox->setContentsMargins(14, 12, 14, 12);
-    resultVBox->setSpacing(10);
+    resultVBox->setContentsMargins(12, 10, 12, 10);
+    resultVBox->setSpacing(8);
+
+    QHBoxLayout *hdrRow = new QHBoxLayout();
+    hdrRow->setContentsMargins(0, 0, 0, 0);
+    hdrRow->setSpacing(8);
 
     QLabel *sectionHdr = new QLabel("EXECUTION TELEMETRY", resultCard);
     sectionHdr->setProperty("role", "sectionHeader");
-    resultVBox->addWidget(sectionHdr);
 
-    // Status Badge
-    statusBadge = new QLabel("Ready to Run", resultCard);
+    // Compact Inline Status Pill
+    statusBadge = new QLabel(QString::fromUtf8("\xE2\x97\x8F Ready"), resultCard);
     statusBadge->setObjectName("statusBadge");
     statusBadge->setAlignment(Qt::AlignCenter);
     statusBadge->setProperty("status", "ready");
     repolishWidget(statusBadge);
-    resultVBox->addWidget(statusBadge);
+
+    hdrRow->addWidget(sectionHdr);
+    hdrRow->addStretch();
+    hdrRow->addWidget(statusBadge);
+    resultVBox->addLayout(hdrRow);
 
     // Selected vs Last Executed Meta Row
     QGridLayout *metaGrid = new QGridLayout();
@@ -125,30 +132,30 @@ QWidget* ResultsPanel::createLegendWidget()
     QFrame *legendCard = new QFrame(this);
     legendCard->setProperty("role", "card");
     QVBoxLayout *legendVBox = new QVBoxLayout(legendCard);
-    legendVBox->setContentsMargins(14, 12, 14, 12);
-    legendVBox->setSpacing(9);
+    legendVBox->setContentsMargins(12, 10, 12, 10);
+    legendVBox->setSpacing(7);
 
     QLabel *hdr = new QLabel("MAP LEGEND", legendCard);
     hdr->setProperty("role", "sectionHeader");
     legendVBox->addWidget(hdr);
 
     QGridLayout *legendGrid = new QGridLayout();
-    legendGrid->setHorizontalSpacing(10);
+    legendGrid->setHorizontalSpacing(8);
     legendGrid->setVerticalSpacing(5);
 
     auto addLegendItem = [legendGrid, legendCard](int row, int col, const QString &symbol, const char *cellKind, const QString &text) {
         QHBoxLayout *itemBox = new QHBoxLayout();
-        itemBox->setSpacing(7);
+        itemBox->setSpacing(5);
 
         QLabel *symLabel = new QLabel(symbol, legendCard);
-        symLabel->setFixedSize(22, 22);
+        symLabel->setFixedSize(14, 14);
         symLabel->setAlignment(Qt::AlignCenter);
         symLabel->setProperty("role", "legendSymbol");
         symLabel->setProperty("cellKind", cellKind);
         repolishWidget(symLabel);
 
         QLabel *descLabel = new QLabel(text, legendCard);
-        descLabel->setProperty("role", "caption");
+        descLabel->setProperty("role", "legendText");
 
         itemBox->addWidget(symLabel);
         itemBox->addWidget(descLabel);
@@ -157,18 +164,18 @@ QWidget* ResultsPanel::createLegendWidget()
         legendGrid->addLayout(itemBox, row, col);
     };
 
-    // Col 0
+    // Compact 3-column grid
     addLegendItem(0, 0, "S", "source", "Source (1)");
-    addLegendItem(1, 0, "D", "dest", "Destination");
-    addLegendItem(2, 0, "C", "checkpoint", "Checkpoint");
-    addLegendItem(3, 0, "#", "wall", "Wall");
-    addLegendItem(4, 0, ".", "normal", "Normal (1)");
+    addLegendItem(0, 1, "D", "dest", "Dest");
+    addLegendItem(0, 2, "C", "checkpoint", "Checkpoint");
 
-    // Col 1
-    addLegendItem(0, 1, "2", "difficult", "Difficult (2)");
-    addLegendItem(1, 1, "5", "hazard", "Hazard (5)");
+    addLegendItem(1, 0, "#", "wall", "Wall");
+    addLegendItem(1, 1, ".", "normal", "Normal (1)");
+    addLegendItem(1, 2, "2", "difficult", "Difficult (2)");
+
+    addLegendItem(2, 0, "5", "hazard", "Hazard (5)");
     addLegendItem(2, 1, "*", "path", "Final Route");
-    addLegendItem(3, 1, "~", "visited", "Explored");
+    addLegendItem(2, 2, "~", "visited", "Explored");
 
     legendVBox->addLayout(legendGrid);
     return legendCard;
@@ -179,8 +186,8 @@ QWidget* ResultsPanel::createRankingWidget()
     QFrame *rankCard = new QFrame(this);
     rankCard->setProperty("role", "card");
     QVBoxLayout *rankVBox = new QVBoxLayout(rankCard);
-    rankVBox->setContentsMargins(14, 12, 14, 12);
-    rankVBox->setSpacing(6);
+    rankVBox->setContentsMargins(12, 10, 12, 10);
+    rankVBox->setSpacing(5);
 
     QLabel *hdr = new QLabel("ALGORITHM RANKING (BEST \u2192 WORST)", rankCard);
     hdr->setProperty("role", "sectionHeader");
@@ -309,7 +316,7 @@ void ResultsPanel::setSelectedAlgorithm(AlgorithmType algo)
 
     if (hasExecuted && selectedAlgo != lastExecutedAlgo)
     {
-        statusBadge->setText("Ready (Selection Changed)");
+        statusBadge->setText(QString::fromUtf8("\xE2\x97\x8F Selection Changed"));
         statusBadge->setProperty("status", "changed");
         repolishWidget(statusBadge);
         explanationLabel->setText(QString("Algorithm changed to %1. Click Run Instant or Animate to execute. Metrics below are from %2.")
@@ -327,7 +334,7 @@ void ResultsPanel::displayResult(const AlgorithmResult &result, int latestRouteI
 
     if (result.found)
     {
-        statusBadge->setText("Route Found");
+        statusBadge->setText(QString::fromUtf8("\xE2\x97\x8F Route Found"));
         statusBadge->setProperty("status", "found");
         repolishWidget(statusBadge);
 
@@ -379,7 +386,7 @@ void ResultsPanel::displayResult(const AlgorithmResult &result, int latestRouteI
     }
     else
     {
-        statusBadge->setText("No Path Found");
+        statusBadge->setText(QString::fromUtf8("\xE2\x97\x8F No Path Found"));
         statusBadge->setProperty("status", "error");
         repolishWidget(statusBadge);
 
@@ -398,7 +405,7 @@ void ResultsPanel::setRunningStatus(AlgorithmType algo)
     executedAlgoLabel->setProperty("state", "running");
     repolishWidget(executedAlgoLabel);
 
-    statusBadge->setText("Exploring...");
+    statusBadge->setText(QString::fromUtf8("\xE2\x97\x8F Exploring..."));
     statusBadge->setProperty("status", "running");
     repolishWidget(statusBadge);
 
@@ -412,7 +419,7 @@ void ResultsPanel::setRunningStatus(AlgorithmType algo)
 void ResultsPanel::reset()
 {
     hasExecuted = false;
-    statusBadge->setText("Ready to Run");
+    statusBadge->setText(QString::fromUtf8("\xE2\x97\x8F Ready"));
     statusBadge->setProperty("status", "ready");
     repolishWidget(statusBadge);
 

@@ -52,24 +52,24 @@ void MainWindow::setupUi()
     centralWidget->setObjectName("centralWidget");
     centralWidget->setAttribute(Qt::WA_StyledBackground, true);
     QVBoxLayout *rootLayout = new QVBoxLayout(centralWidget);
-    rootLayout->setContentsMargins(14, 12, 14, 10);
-    rootLayout->setSpacing(12);
+    rootLayout->setContentsMargins(0, 0, 0, 0);
+    rootLayout->setSpacing(8);
 
     // --- Top Header Banner ---
     QFrame *headerBanner = new QFrame(centralWidget);
     headerBanner->setObjectName("headerBanner");
     QHBoxLayout *headerLayout = new QHBoxLayout(headerBanner);
-    headerLayout->setContentsMargins(16, 10, 16, 10);
+    headerLayout->setContentsMargins(16, 8, 16, 8);
     headerLayout->setSpacing(12);
 
     QLabel *brandBadge = new QLabel(headerBanner);
     brandBadge->setObjectName("brandBadge");
-    brandBadge->setFixedSize(40, 40);
+    brandBadge->setFixedSize(36, 36);
     brandBadge->setAlignment(Qt::AlignCenter);
     QPixmap logoPix(QStringLiteral(":/images/logo.png"));
     if (!logoPix.isNull())
     {
-        brandBadge->setPixmap(logoPix.scaled(40, 40, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+        brandBadge->setPixmap(logoPix.scaled(36, 36, Qt::KeepAspectRatio, Qt::SmoothTransformation));
     }
     headerLayout->addWidget(brandBadge);
 
@@ -103,7 +103,7 @@ void MainWindow::setupUi()
     // --- Two-Zone Main Body: Left Control Rail + Spacious Workspace Tabs ---
     QWidget *bodyWidget = new QWidget(centralWidget);
     QHBoxLayout *bodyLayout = new QHBoxLayout(bodyWidget);
-    bodyLayout->setContentsMargins(0, 0, 0, 0);
+    bodyLayout->setContentsMargins(14, 2, 14, 10);
     bodyLayout->setSpacing(14);
 
     auto wrapSidebar = [](QWidget *parent, QWidget *content, int fixedWidth) {
@@ -155,7 +155,14 @@ void MainWindow::setupUi()
     bodyLayout->addWidget(leftRailScroll);
 
     tabWidget = new QTabWidget(bodyWidget);
-    QFont tabFont("Segoe UI", 11);
+    QFont tabFont;
+#if QT_VERSION >= QT_VERSION_CHECK(5, 13, 0)
+    tabFont.setFamilies({QStringLiteral("Chakra Petch"), QStringLiteral("Segoe UI"),
+                         QStringLiteral("SF Pro Display"), QStringLiteral("sans-serif")});
+#else
+    tabFont.setFamily(QStringLiteral("Chakra Petch"));
+#endif
+    tabFont.setPointSize(10);
     tabFont.setWeight(QFont::DemiBold);
     tabWidget->tabBar()->setFont(tabFont);
     tabWidget->tabBar()->setExpanding(false);
