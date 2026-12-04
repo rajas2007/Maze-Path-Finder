@@ -46,11 +46,11 @@ int main(int argc, char *argv[])
         app.setStyle(fusion);
     }
 
-    // Catppuccin Mocha base palette
+    // Catppuccin Mocha base palette (high-contrast Crust -> Mantle -> Base hierarchy)
     QPalette mochaPalette;
-    mochaPalette.setColor(QPalette::Window, QColor(24, 24, 37));           // #181825 (Mantle)
+    mochaPalette.setColor(QPalette::Window, QColor(17, 17, 27));           // #11111B (Crust backdrop)
     mochaPalette.setColor(QPalette::WindowText, QColor(205, 214, 244));    // #CDD6F4 (Text)
-    mochaPalette.setColor(QPalette::Base, QColor(17, 17, 27));             // #11111B (Crust)
+    mochaPalette.setColor(QPalette::Base, QColor(24, 24, 37));             // #181825 (Mantle)
     mochaPalette.setColor(QPalette::AlternateBase, QColor(30, 30, 46));    // #1E1E2E (Base)
     mochaPalette.setColor(QPalette::ToolTipBase, QColor(49, 50, 68));      // #313244 (Surface0)
     mochaPalette.setColor(QPalette::ToolTipText, QColor(205, 214, 244));   // #CDD6F4 (Text)
