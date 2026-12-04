@@ -110,6 +110,14 @@ ControlPanel::ControlPanel(QWidget *parent)
     mazePresetComboBox->addItem("Open 8x8 Grid (Multi-Path)", 2);
     mazePresetComboBox->addItem("Unsolvable Maze (Blocked)", 3);
     mazePresetComboBox->addItem("Algorithm Showcase 9x9 (All 8 Compared)", 4);
+    mazePresetComboBox->addItem("Best for A* (Heuristic Detour 7x8)", 5);
+    mazePresetComboBox->addItem("Best for Dijkstra (Min-Heap Cost 7x8)", 6);
+    mazePresetComboBox->addItem("Best for Bellman-Ford (Pass-1 Relax 7x8)", 7);
+    mazePresetComboBox->addItem("Best for Greedy Best-First (h-Sprint 7x8)", 8);
+    mazePresetComboBox->addItem("Best for Bidirectional BFS (Dual-End 7x8)", 9);
+    mazePresetComboBox->addItem("Best for DFS (Up-First Corridor 7x7)", 10);
+    mazePresetComboBox->addItem("BFS Level-Order Showcase (7x8 Trap)", 11);
+    mazePresetComboBox->addItem("IDDFS Depth-Trap Showcase (7x8 Spiral)", 12);
     mazeLayout->addWidget(mazePresetComboBox);
     mainLayout->addWidget(mazeCard);
 

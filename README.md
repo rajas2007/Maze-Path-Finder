@@ -73,7 +73,7 @@ A Data Structures and Algorithms (DSA) desktop and CLI application developed in 
 ### Two-Zone Pathfinding Studio Layout (`MainWindow`)
 * **Left Control Rail (`ControlPanel` + Side Maze Preview)**:
   * **Algorithm Selector**: Direct 4×2 selectable button grid for all 8 algorithms (no dropdown).
-  * **Maze Presets**: *Sample 7×7 Maze*, *Cost Challenge 7×7*, *Open 8×8 Grid*, and *Unsolvable Maze*.
+  * **Maze Presets**: *Sample 7×7 Maze*, *Cost Challenge 7×7*, *Open 8×8 Grid*, *Unsolvable Maze*, *Algorithm Showcase 9×9*, plus dedicated showcase maps for **A\***, **Dijkstra**, **Bellman-Ford**, **Greedy Best-First**, **Bidirectional BFS**, **DFS**, **BFS**, and **IDDFS**.
   * **Playback Controls**: `Run Instant`, `Animate` (non-blocking `QTimer`), `Step`, `Pause`, `Stop`, `Reset Board`, and speed slider (`10–300 ms/step`).
   * **Route Storage**: `Save Route to History`.
   * **Adaptive Compact Mode**: When switching away from the `Maze` tab, Algorithm and Playback shrink into compact single-row controls and a live synchronized **Maze Preview** appears below them on the left rail.
@@ -82,7 +82,7 @@ A Data Structures and Algorithms (DSA) desktop and CLI application developed in 
 1. **`Maze` (`MazeWidget` + `ResultsPanel`)**:
    * Full-height interactive 2D grid canvas with `R*`/`C*` coordinate rulers, cool-blue explored cells, electric-cyan active frontier, and an amber-gold glowing final route polyline.
    * Click any cell to jump to it in the Graph inspector.
-   * Right telemetry panel with status pill, 2×2 color-accented KPI cards (`MOVES`, `TOTAL COST`, `VISITED`, `ROUTE ID`), algorithm explanation, and map legend.
+   * Right telemetry panel with status pill, 2×2 color-accented KPI cards (`MOVES`, `TOTAL COST`, `VISITED`, `ROUTE ID`), algorithm explanation, map legend, and a live **Algorithm Ranking (Best → Worst)** breakdown for the active map.
 2. **`Compare (8)` (`ComparisonPanel`)**:
    * Benchmarks all 8 algorithms on the current maze, highlighting minimum moves (cyan) and minimum cost (emerald).
    * Single-click any row to preview its exploration and route on the side Maze Preview; double-click (or click **View Selected Route on Maze**) to open it in the full `Maze` tab.
@@ -146,7 +146,7 @@ Or run the test binary directly:
 .\build\core_tests.exe
 ```
 
-### Test Coverage (166 / 166 Assertions Passed):
+### Test Coverage (176 / 176 Assertions Passed):
 * BFS (12 moves, cost 20) and Dijkstra (16 moves, cost 18) on the sample 7×7 maze.
 * A\* and Bellman-Ford costs matching Dijkstra cost across sample, cost-challenge, and checkpoint mazes.
 * IDDFS and Bidirectional BFS move counts matching BFS move count across sample, 8×8, adjacent, and checkpoint mazes.
@@ -205,5 +205,5 @@ Maze-Path-Finder/
 │           └── StatisticsPanel.h / .cpp                # Maze, graph & complexity metrics
 │
 └── tests/
-    └── test_core.cpp                                   # Automated test suite (166 assertions)
+    └── test_core.cpp                                   # Automated test suite (176 assertions)
 ```

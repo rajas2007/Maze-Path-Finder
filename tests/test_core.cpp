@@ -843,6 +843,183 @@ void testBidirectionalBFSAlgorithm()
     TEST_ASSERT(!graph.runBidirectionalBFS(blockedMaze).found, "Bidirectional BFS rejects wall destination");
 }
 
+static vector<AlgorithmResult> rankAllOnMaze(Maze &maze)
+{
+    Graph g(maze.getRows() * maze.getCols());
+    g.buildGraph(maze);
+    vector<AlgorithmResult> results = {
+        g.runBFS(maze),
+        g.runDijkstra(maze),
+        g.runDFS(maze),
+        g.runAStar(maze),
+        g.runGreedyBestFirst(maze),
+        g.runBellmanFord(maze),
+        g.runIDDFS(maze),
+        g.runBidirectionalBFS(maze)
+    };
+    sort(results.begin(), results.end(), [](const AlgorithmResult &a, const AlgorithmResult &b) {
+        if (a.found != b.found) return a.found > b.found;
+        if (!a.found) return a.exploredCount < b.exploredCount;
+        if (a.totalCost != b.totalCost) return a.totalCost < b.totalCost;
+        if (a.moves != b.moves) return a.moves < b.moves;
+        if (a.exploredCount != b.exploredCount) return a.exploredCount < b.exploredCount;
+        return a.events.size() < b.events.size();
+    });
+    return results;
+}
+
+void testPerAlgorithmShowcaseMaps()
+{
+    cout << "Testing: Dedicated showcase maps rank their target algorithm best..." << endl;
+
+    // 1. A* showcase (Preset 5)
+    {
+        Maze m(7, 8);
+        m.setGrid({
+            {0, 6, 6, 0, 1, 0, 0, 1},
+            {1, 0, 0, 0, 1, 0, 0, 7},
+            {1, 1, 7, 0, 7, 1, 0, 0},
+            {0, 2, 0, 6, 0, 6, 7, 0},
+            {7, 1, 1, 1, 0, 0, 0, 7},
+            {6, 1, 6, 6, 0, 1, 3, 1},
+            {6, 0, 6, 0, 1, 1, 0, 0}
+        }, {3, 1}, {5, 6});
+        auto ranked = rankAllOnMaze(m);
+        TEST_ASSERT(ranked[0].found && ranked[0].algorithm == AlgorithmType::AStar,
+                    "A* ranks #1 on A* Heuristic Detour showcase map");
+    }
+
+    // 2. Dijkstra showcase (Preset 6)
+    {
+        Maze m(7, 8);
+        m.setGrid({
+            {0, 1, 0, 7, 7, 7, 1, 1},
+            {0, 2, 7, 7, 1, 0, 3, 7},
+            {6, 0, 0, 1, 0, 0, 0, 1},
+            {6, 0, 6, 0, 7, 1, 0, 1},
+            {1, 6, 6, 0, 0, 6, 6, 6},
+            {1, 1, 6, 0, 0, 0, 7, 0},
+            {7, 1, 0, 0, 0, 0, 1, 0}
+        }, {1, 1}, {1, 6});
+        auto ranked = rankAllOnMaze(m);
+        TEST_ASSERT(ranked[0].found && ranked[0].algorithm == AlgorithmType::Dijkstra,
+                    "Dijkstra ranks #1 on Dijkstra Min-Heap Cost showcase map");
+    }
+
+    // 3. Bellman-Ford showcase (Preset 7)
+    {
+        Maze m(7, 8);
+        m.setGrid({
+            {1, 1, 1, 0, 7, 0, 1, 1},
+            {1, 1, 0, 1, 6, 6, 0, 1},
+            {0, 0, 6, 0, 7, 7, 3, 6},
+            {0, 7, 7, 6, 6, 0, 0, 0},
+            {0, 2, 1, 1, 7, 0, 0, 0},
+            {0, 0, 7, 0, 0, 6, 0, 1},
+            {0, 1, 0, 0, 0, 1, 6, 0}
+        }, {4, 1}, {2, 6});
+        auto ranked = rankAllOnMaze(m);
+        TEST_ASSERT(ranked[0].found && ranked[0].algorithm == AlgorithmType::BellmanFord,
+                    "Bellman-Ford ranks #1 on Pass-1 Relaxation showcase map");
+    }
+
+    // 4. Greedy Best-First showcase (Preset 8)
+    {
+        Maze m(7, 8);
+        m.setGrid({
+            {0, 0, 0, 0, 1, 7, 1, 0},
+            {1, 2, 0, 0, 6, 1, 3, 1},
+            {7, 0, 1, 6, 0, 1, 0, 6},
+            {6, 0, 7, 1, 0, 0, 0, 7},
+            {1, 7, 7, 0, 0, 0, 0, 1},
+            {7, 0, 0, 0, 0, 7, 6, 6},
+            {6, 1, 1, 0, 0, 1, 7, 6}
+        }, {1, 1}, {1, 6});
+        auto ranked = rankAllOnMaze(m);
+        TEST_ASSERT(ranked[0].found && ranked[0].algorithm == AlgorithmType::GreedyBestFirst,
+                    "Greedy Best-First ranks #1 on Greedy h-Sprint showcase map");
+    }
+
+    // 5. Bidirectional BFS showcase (Preset 9)
+    {
+        Maze m(7, 8);
+        m.setGrid({
+            {0, 0, 6, 7, 0, 0, 0, 1},
+            {1, 2, 0, 1, 1, 6, 0, 0},
+            {0, 0, 0, 0, 1, 0, 6, 6},
+            {6, 0, 7, 1, 0, 0, 1, 0},
+            {6, 6, 1, 1, 1, 6, 3, 1},
+            {0, 0, 0, 0, 1, 1, 6, 0},
+            {0, 1, 1, 0, 1, 6, 6, 1}
+        }, {1, 1}, {4, 6});
+        auto ranked = rankAllOnMaze(m);
+        TEST_ASSERT(ranked[0].found && ranked[0].algorithm == AlgorithmType::BidirectionalBFS,
+                    "Bidirectional BFS ranks #1 on Dual-End showcase map");
+    }
+
+    // 6. DFS showcase (Preset 10)
+    {
+        Maze m(7, 7);
+        m.setGrid({
+            {0, 0, 0, 0, 0, 0, 0},
+            {0, 1, 1, 1, 1, 1, 0},
+            {0, 1, 0, 0, 0, 1, 0},
+            {0, 1, 2, 1, 0, 1, 0},
+            {0, 1, 0, 1, 0, 1, 0},
+            {0, 1, 1, 1, 0, 1, 0},
+            {0, 0, 3, 0, 0, 0, 0}
+        }, {3, 2}, {6, 2});
+        auto ranked = rankAllOnMaze(m);
+        TEST_ASSERT(ranked[0].found && ranked[0].algorithm == AlgorithmType::DFS,
+                    "DFS ranks #1 on Up-First Corridor showcase map");
+    }
+
+    // 7. BFS Level-Order showcase (Preset 11)
+    {
+        Maze m(7, 8);
+        m.setGrid({
+            {0, 0, 0, 0, 0, 0, 0, 0},
+            {0, 1, 1, 1, 1, 1, 1, 0},
+            {0, 1, 0, 0, 0, 1, 0, 0},
+            {0, 0, 2, 7, 7, 1, 3, 0},
+            {0, 1, 0, 0, 0, 1, 0, 0},
+            {0, 1, 0, 0, 0, 0, 0, 0},
+            {0, 0, 0, 1, 1, 0, 0, 0}
+        }, {3, 2}, {3, 6});
+        Graph g(56);
+        g.buildGraph(m);
+        AlgorithmResult bfsRes = g.runBFS(m);
+        AlgorithmResult greedyRes = g.runGreedyBestFirst(m);
+        AlgorithmResult dfsRes = g.runDFS(m);
+        TEST_ASSERT(bfsRes.found && bfsRes.moves == 8 && bfsRes.totalCost == 8,
+                    "BFS finds 8-move optimal cost route on Level-Order Trap map");
+        TEST_ASSERT(bfsRes.totalCost < greedyRes.totalCost && bfsRes.moves < dfsRes.moves,
+                    "BFS avoids Greedy hazard trap and DFS long detour on Preset 11");
+    }
+
+    // 8. IDDFS Depth-Trap showcase (Preset 12)
+    {
+        Maze m(7, 8);
+        m.setGrid({
+            {0, 0, 0, 0, 0, 0, 0, 0},
+            {0, 1, 1, 1, 1, 1, 1, 0},
+            {0, 1, 0, 0, 0, 0, 1, 0},
+            {0, 1, 0, 0, 1, 0, 1, 0},
+            {0, 0, 0, 1, 2, 0, 0, 0},
+            {1, 1, 1, 1, 1, 1, 0, 0},
+            {0, 0, 0, 0, 3, 0, 0, 0}
+        }, {4, 4}, {6, 4});
+        Graph g(56);
+        g.buildGraph(m);
+        AlgorithmResult iddfsRes = g.runIDDFS(m);
+        AlgorithmResult dfsRes = g.runDFS(m);
+        TEST_ASSERT(iddfsRes.found && iddfsRes.moves == 6 && iddfsRes.totalCost == 6,
+                    "IDDFS finds 6-move optimal route on Depth-Trap Spiral map");
+        TEST_ASSERT(iddfsRes.moves < dfsRes.moves,
+                    "IDDFS escapes 30-move DFS spiral trap cleanly");
+    }
+}
+
 int main()
 {
     cout << "========================================" << endl;
@@ -868,6 +1045,7 @@ int main()
     testBellmanFordAlgorithm();
     testIDDFSAlgorithm();
     testBidirectionalBFSAlgorithm();
+    testPerAlgorithmShowcaseMaps();
 
     cout << "========================================" << endl;
     cout << "RESULTS: " << testsPassed << " / " << testsTotal << " assertions passed." << endl;
