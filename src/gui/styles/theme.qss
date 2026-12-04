@@ -148,6 +148,64 @@ QLabel[role="dim"] {
     font-weight: 600;
 }
 
+/* --- Algorithm Ranking Rows (ResultsPanel) --- */
+QFrame[role="rankRow"] {
+    background-color: #19202D;
+    border: 1px solid #2A3549;
+    border-radius: 7px;
+}
+
+QFrame[role="rankRow"][rankTier="gold"] {
+    background-color: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.55);
+}
+
+QFrame[role="rankRow"][rankTier="silver"] {
+    background-color: rgba(56, 189, 248, 0.10);
+    border: 1px solid rgba(56, 189, 248, 0.40);
+}
+
+QFrame[role="rankRow"][rankTier="low"] {
+    background-color: rgba(239, 68, 68, 0.08);
+    border: 1px solid rgba(239, 68, 68, 0.28);
+}
+
+QLabel[role="rankBadge"] {
+    background-color: #263145;
+    color: #F8FAFC;
+    border-radius: 5px;
+    padding: 2px 5px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+QLabel[role="rankBadge"][rankTier="gold"] {
+    background-color: #065F46;
+    color: #A7F3D0;
+}
+
+QLabel[role="rankBadge"][rankTier="silver"] {
+    background-color: #1E3A8A;
+    color: #BAE6FD;
+}
+
+QLabel[role="rankBadge"][rankTier="low"] {
+    background-color: rgba(127, 29, 29, 0.78);
+    color: #FECACA;
+}
+
+QLabel[role="rankAlgo"] {
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+QLabel[role="rankMetric"] {
+    color: #DCE6F4;
+    font-size: 12px;
+    font-weight: 600;
+}
+
 QLabel[role="value"] {
     color: #FFFFFF;
     font-weight: 700;

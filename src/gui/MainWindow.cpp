@@ -329,6 +329,126 @@ void MainWindow::loadPreset(int presetIndex)
         };
         maze.setGrid(grid, {4, 1}, {4, 7});
     }
+    else if (presetIndex == 5)
+    {
+        // Best for A*: lowest weighted cost (8) in 7 moves with minimal cells explored (8)
+        maze = Maze(7, 8);
+        std::vector<std::vector<int>> grid = {
+            {0, 6, 6, 0, 1, 0, 0, 1},
+            {1, 0, 0, 0, 1, 0, 0, 7},
+            {1, 1, 7, 0, 7, 1, 0, 0},
+            {0, 2, 0, 6, 0, 6, 7, 0},
+            {7, 1, 1, 1, 0, 0, 0, 7},
+            {6, 1, 6, 6, 0, 1, 3, 1},
+            {6, 0, 6, 0, 1, 1, 0, 0}
+        };
+        maze.setGrid(grid, {3, 1}, {5, 6});
+    }
+    else if (presetIndex == 6)
+    {
+        // Best for Dijkstra: optimal cost (14) in 9 moves (fewer moves than A*'s 11 moves & Bellman-Ford's 42 explored)
+        maze = Maze(7, 8);
+        std::vector<std::vector<int>> grid = {
+            {0, 1, 0, 7, 7, 7, 1, 1},
+            {0, 2, 7, 7, 1, 0, 3, 7},
+            {6, 0, 0, 1, 0, 0, 0, 1},
+            {6, 0, 6, 0, 7, 1, 0, 1},
+            {1, 6, 6, 0, 0, 6, 6, 6},
+            {1, 1, 6, 0, 0, 0, 7, 0},
+            {7, 1, 0, 0, 0, 0, 1, 0}
+        };
+        maze.setGrid(grid, {1, 1}, {1, 6});
+    }
+    else if (presetIndex == 7)
+    {
+        // Best for Bellman-Ford: row-order relaxation settles 9-move optimal path (cost 14) ahead of Dijkstra/A*'s 11 moves
+        maze = Maze(7, 8);
+        std::vector<std::vector<int>> grid = {
+            {1, 1, 1, 0, 7, 0, 1, 1},
+            {1, 1, 0, 1, 6, 6, 0, 1},
+            {0, 0, 6, 0, 7, 7, 3, 6},
+            {0, 7, 7, 6, 6, 0, 0, 0},
+            {0, 2, 1, 1, 7, 0, 0, 0},
+            {0, 0, 7, 0, 0, 6, 0, 1},
+            {0, 1, 0, 0, 0, 1, 6, 0}
+        };
+        maze.setGrid(grid, {4, 1}, {2, 6});
+    }
+    else if (presetIndex == 8)
+    {
+        // Best for Greedy Best-First: achieves optimal cost (10) & moves (9) with only 12 explored cells
+        maze = Maze(7, 8);
+        std::vector<std::vector<int>> grid = {
+            {0, 0, 0, 0, 1, 7, 1, 0},
+            {1, 2, 0, 0, 6, 1, 3, 1},
+            {7, 0, 1, 6, 0, 1, 0, 6},
+            {6, 0, 7, 1, 0, 0, 0, 7},
+            {1, 7, 7, 0, 0, 0, 0, 1},
+            {7, 0, 0, 0, 0, 7, 6, 6},
+            {6, 1, 1, 0, 0, 1, 7, 6}
+        };
+        maze.setGrid(grid, {1, 1}, {1, 6});
+    }
+    else if (presetIndex == 9)
+    {
+        // Best for Bidirectional BFS: dual frontiers meet cleanly with optimal cost (17), 10 moves, fewest explored (23)
+        maze = Maze(7, 8);
+        std::vector<std::vector<int>> grid = {
+            {0, 0, 6, 7, 0, 0, 0, 1},
+            {1, 2, 0, 1, 1, 6, 0, 0},
+            {0, 0, 0, 0, 1, 0, 6, 6},
+            {6, 0, 7, 1, 0, 0, 1, 0},
+            {6, 6, 1, 1, 1, 6, 3, 1},
+            {0, 0, 0, 0, 1, 1, 6, 0},
+            {0, 1, 1, 0, 1, 6, 6, 1}
+        };
+        maze.setGrid(grid, {1, 1}, {4, 6});
+    }
+    else if (presetIndex == 10)
+    {
+        // Best for DFS: Up-first corridor hits D in 9 moves (cost 9, 10 explored) while Greedy/A* probe Down dead-end
+        maze = Maze(7, 7);
+        std::vector<std::vector<int>> grid = {
+            {0, 0, 0, 0, 0, 0, 0},
+            {0, 1, 1, 1, 1, 1, 0},
+            {0, 1, 0, 0, 0, 1, 0},
+            {0, 1, 2, 1, 0, 1, 0},
+            {0, 1, 0, 1, 0, 1, 0},
+            {0, 1, 1, 1, 0, 1, 0},
+            {0, 0, 3, 0, 0, 0, 0}
+        };
+        maze.setGrid(grid, {3, 2}, {6, 2});
+    }
+    else if (presetIndex == 11)
+    {
+        // BFS Level-Order Showcase: BFS avoids Greedy's hazard trap & DFS's 32-move detour in a single O(V+E) pass
+        maze = Maze(7, 8);
+        std::vector<std::vector<int>> grid = {
+            {0, 0, 0, 0, 0, 0, 0, 0},
+            {0, 1, 1, 1, 1, 1, 1, 0},
+            {0, 1, 0, 0, 0, 1, 0, 0},
+            {0, 0, 2, 7, 7, 1, 3, 0},
+            {0, 1, 0, 0, 0, 1, 0, 0},
+            {0, 1, 0, 0, 0, 0, 0, 0},
+            {0, 0, 0, 1, 1, 0, 0, 0}
+        };
+        maze.setGrid(grid, {3, 2}, {3, 6});
+    }
+    else if (presetIndex == 12)
+    {
+        // IDDFS Depth-Trap Showcase: escapes 30-move DFS spiral trap in 6 moves (cost 6) using O(d) depth-bounded stack
+        maze = Maze(7, 8);
+        std::vector<std::vector<int>> grid = {
+            {0, 0, 0, 0, 0, 0, 0, 0},
+            {0, 1, 1, 1, 1, 1, 1, 0},
+            {0, 1, 0, 0, 0, 0, 1, 0},
+            {0, 1, 0, 0, 1, 0, 1, 0},
+            {0, 0, 0, 1, 2, 0, 0, 0},
+            {1, 1, 1, 1, 1, 1, 0, 0},
+            {0, 0, 0, 0, 3, 0, 0, 0}
+        };
+        maze.setGrid(grid, {4, 4}, {6, 4});
+    }
 
     graph.buildGraph(maze);
     syncMazeWidgetsMaze(maze);
@@ -348,6 +468,7 @@ void MainWindow::loadPreset(int presetIndex)
 void MainWindow::syncAllPanels()
 {
     comparisonPanel->updateComparison(maze, graph);
+    resultsPanel->updateRankings(comparisonPanel->getResults());
     graphPanel->setGraphData(maze, graph);
     historyPanel->updateHistory(routeHistory);
     statisticsPanel->updateStatistics(maze, graph, routeHistory.getCount());

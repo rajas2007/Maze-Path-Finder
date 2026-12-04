@@ -17,6 +17,7 @@ public:
     explicit ComparisonPanel(QWidget *parent = nullptr);
 
     void updateComparison(Maze &maze, Graph &graph);
+    const std::vector<AlgorithmResult>& getResults() const { return results; }
 
 signals:
     void showRouteRequested(const AlgorithmResult &result);

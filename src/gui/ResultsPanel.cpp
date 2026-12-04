@@ -5,6 +5,7 @@
 #include <QFrame>
 #include <QStyle>
 #include <QVariant>
+#include <algorithm>
 
 namespace {
 void repolishWidget(QWidget *w)
@@ -113,6 +114,9 @@ ResultsPanel::ResultsPanel(QWidget *parent)
 
     // 2. Legend Card
     mainLayout->addWidget(createLegendWidget());
+
+    // 3. Algorithm Ranking Card (Best -> Worst on current map)
+    mainLayout->addWidget(createRankingWidget());
     mainLayout->addStretch();
 }
 
@@ -168,6 +172,134 @@ QWidget* ResultsPanel::createLegendWidget()
 
     legendVBox->addLayout(legendGrid);
     return legendCard;
+}
+
+QWidget* ResultsPanel::createRankingWidget()
+{
+    QFrame *rankCard = new QFrame(this);
+    rankCard->setProperty("role", "card");
+    QVBoxLayout *rankVBox = new QVBoxLayout(rankCard);
+    rankVBox->setContentsMargins(14, 12, 14, 12);
+    rankVBox->setSpacing(6);
+
+    QLabel *hdr = new QLabel("ALGORITHM RANKING (BEST \u2192 WORST)", rankCard);
+    hdr->setProperty("role", "sectionHeader");
+    rankVBox->addWidget(hdr);
+
+    QLabel *criteria = new QLabel("Sorted by Reachable \u2192 Cost \u2192 Moves \u2192 Explored", rankCard);
+    criteria->setProperty("role", "dim");
+    rankVBox->addWidget(criteria);
+
+    rankRows.clear();
+    for (int i = 0; i < 8; ++i)
+    {
+        QFrame *row = new QFrame(rankCard);
+        row->setProperty("role", "rankRow");
+        row->setProperty("rankTier", "normal");
+
+        QHBoxLayout *rowLayout = new QHBoxLayout(row);
+        rowLayout->setContentsMargins(8, 5, 8, 5);
+        rowLayout->setSpacing(8);
+
+        QLabel *badge = new QLabel(QString("#%1").arg(i + 1), row);
+        badge->setProperty("role", "rankBadge");
+        badge->setProperty("rankTier", "normal");
+        badge->setFixedWidth(28);
+        badge->setAlignment(Qt::AlignCenter);
+
+        QLabel *name = new QLabel("-", row);
+        name->setProperty("role", "rankAlgo");
+
+        QLabel *metric = new QLabel("-", row);
+        metric->setProperty("role", "rankMetric");
+        metric->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+
+        rowLayout->addWidget(badge);
+        rowLayout->addWidget(name, 1);
+        rowLayout->addWidget(metric);
+
+        rankVBox->addWidget(row);
+        rankRows.push_back({row, badge, name, metric});
+    }
+
+    return rankCard;
+}
+
+void ResultsPanel::updateRankings(const std::vector<AlgorithmResult> &allResults)
+{
+    if (allResults.empty())
+        return;
+
+    std::vector<AlgorithmResult> ranked = allResults;
+    std::sort(ranked.begin(), ranked.end(), [](const AlgorithmResult &a, const AlgorithmResult &b) {
+        if (a.found != b.found)
+            return a.found > b.found;
+        if (!a.found)
+            return a.exploredCount < b.exploredCount;
+        if (a.totalCost != b.totalCost)
+            return a.totalCost < b.totalCost;
+        if (a.moves != b.moves)
+            return a.moves < b.moves;
+        if (a.exploredCount != b.exploredCount)
+            return a.exploredCount < b.exploredCount;
+        return a.events.size() < b.events.size();
+    });
+
+    const size_t count = std::min(ranked.size(), rankRows.size());
+    for (size_t i = 0; i < rankRows.size(); ++i)
+    {
+        RankRowWidgets &w = rankRows[i];
+        if (i >= count)
+        {
+            w.rowFrame->setVisible(false);
+            continue;
+        }
+        w.rowFrame->setVisible(true);
+
+        const AlgorithmResult &res = ranked[i];
+        const char *tier = "normal";
+        if (!res.found)
+            tier = "low";
+        else if (i == 0)
+            tier = "gold";
+        else if (i <= 2)
+            tier = "silver";
+        else if (i == count - 1)
+            tier = "low";
+
+        w.rowFrame->setProperty("rankTier", tier);
+        w.rankLabel->setProperty("rankTier", tier);
+        repolishWidget(w.rowFrame);
+        repolishWidget(w.rankLabel);
+
+        w.rankLabel->setText(QString("#%1").arg(i + 1));
+        w.nameLabel->setText(getAlgorithmName(res.algorithm));
+
+        if (res.found)
+        {
+            w.metricLabel->setText(QString("C:%1 \u00B7 %2m \u00B7 %3v")
+                                       .arg(res.totalCost)
+                                       .arg(res.moves)
+                                       .arg(res.exploredCount));
+            w.rowFrame->setToolTip(
+                QString("#%1 %2\nTotal Cost: %3\nMoves: %4\nExplored Cells: %5\nExecution Events: %6")
+                    .arg(i + 1)
+                    .arg(getAlgorithmName(res.algorithm))
+                    .arg(res.totalCost)
+                    .arg(res.moves)
+                    .arg(res.exploredCount)
+                    .arg(res.events.size()));
+        }
+        else
+        {
+            w.metricLabel->setText(QString("No Path (%1v)").arg(res.exploredCount));
+            w.rowFrame->setToolTip(
+                QString("#%1 %2\nDestination unreachable (%3 explored)")
+                    .arg(i + 1)
+                    .arg(getAlgorithmName(res.algorithm))
+                    .arg(res.exploredCount));
+        }
+    }
 }
 
 void ResultsPanel::setSelectedAlgorithm(AlgorithmType algo)
