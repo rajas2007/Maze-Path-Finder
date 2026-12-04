@@ -241,7 +241,7 @@ void MainWindow::updateSidebarWidths()
 
     if (tabWidget->currentIndex() != 0)
     {
-        leftRailScroll->setFixedWidth(326);
+        leftRailScroll->setFixedWidth(346);
         return;
     }
 

@@ -12,15 +12,17 @@ QWidget#centralWidget,
 QDialog,
 QMessageBox {
     background-color: #161B26;
-    color: #F3F6FC;
+    color: #F8FAFC;
     font-family: "Segoe UI", sans-serif;
     font-size: 14px;
+    font-weight: 600;
 }
 
 QWidget {
-    color: #F3F6FC;
+    color: #F8FAFC;
     font-family: "Segoe UI", sans-serif;
     font-size: 14px;
+    font-weight: 600;
 }
 
 QLabel,
@@ -50,24 +52,25 @@ QLabel#brandBadge {
 }
 
 QLabel#appTitle {
-    font-size: 19px;
+    font-size: 20px;
     font-weight: 700;
-    color: #F8FAFC;
+    color: #FFFFFF;
 }
 
 QLabel#appSubtitle {
     font-size: 13px;
-    color: #9FB0C7;
+    font-weight: 600;
+    color: #DCE6F4;
 }
 
 QLabel[role="headerPill"] {
     background-color: #263145;
-    color: #7DD3FC;
+    color: #BAE6FD;
     border: 1px solid #3B4C68;
     border-radius: 12px;
     padding: 4px 12px;
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 700;
 }
 
 /* --- Elevated Cards & KPI Tiles --- */
@@ -101,55 +104,58 @@ QFrame[role="statCard"][accent="indigo"] {
 }
 
 QLabel[role="sectionHeader"] {
-    color: #9FB0C7;
-    font-size: 12px;
+    color: #DCE6F4;
+    font-size: 13px;
     font-weight: 700;
     letter-spacing: 0.9px;
 }
 
 QLabel[role="kpiLabel"] {
-    color: #9FB0C7;
+    color: #DCE6F4;
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.5px;
 }
 
 QLabel[role="kpiValue"] {
-    color: #F8FAFC;
+    color: #FFFFFF;
     font-size: 24px;
     font-weight: 700;
 }
 
 /* --- Typography Roles --- */
 QLabel[role="panelTitle"] {
-    font-size: 17px;
+    font-size: 18px;
     font-weight: 700;
-    color: #F8FAFC;
+    color: #FFFFFF;
 }
 
 QLabel[role="muted"] {
-    color: #B0BDD0;
+    color: #E2E8F0;
     font-size: 14px;
+    font-weight: 600;
 }
 
 QLabel[role="caption"] {
-    color: #B0BDD0;
+    color: #E2E8F0;
     font-size: 13px;
+    font-weight: 600;
 }
 
 QLabel[role="dim"] {
-    color: #8A9BB3;
+    color: #CBD5E1;
     font-size: 13px;
+    font-weight: 600;
 }
 
 QLabel[role="value"] {
-    color: #F3F6FC;
-    font-weight: 600;
+    color: #FFFFFF;
+    font-weight: 700;
     font-size: 14px;
 }
 
 QLabel[role="accentValue"] {
-    color: #60A5FA;
+    color: #93C5FD;
     font-weight: 700;
     font-size: 14px;
 }
@@ -159,9 +165,10 @@ QLabel[role="infoCard"] {
     border: 1px solid #38465E;
     border-left: 4px solid #38BDF8;
     border-radius: 8px;
-    color: #E2E8F0;
+    color: #F8FAFC;
     padding: 10px 14px;
-    font-size: 13px;
+    font-size: 14px;
+    font-weight: 600;
 }
 
 QLabel#capacityLabel {
@@ -183,8 +190,8 @@ QGroupBox {
     margin-top: 12px;
     padding-top: 14px;
     font-weight: 700;
-    font-size: 13px;
-    color: #B0BDD0;
+    font-size: 14px;
+    color: #F1F5F9;
 }
 
 QGroupBox::title {
@@ -194,7 +201,8 @@ QGroupBox::title {
     top: 2px;
     padding: 0 8px;
     background-color: #202838;
-    color: #CBD5E1;
+    color: #F1F5F9;
+    font-weight: 700;
 }
 
 /* --- Workspace Tabs --- */
@@ -211,7 +219,7 @@ QTabBar {
 
 QTabBar::tab {
     background-color: #19202D;
-    color: #9FB0C7;
+    color: #DCE6F4;
     border: 1px solid #2A3549;
     border-bottom: 2px solid transparent;
     border-top-left-radius: 8px;
@@ -222,7 +230,7 @@ QTabBar::tab {
 
 QTabBar::tab:selected {
     background-color: #1D2432;
-    color: #F8FAFC;
+    color: #FFFFFF;
     border-top: 1px solid #3B4A63;
     border-left: 1px solid #3B4A63;
     border-right: 1px solid #3B4A63;
@@ -374,13 +382,13 @@ QPushButton[variant="subtle"]:hover {
 /* Direct Algorithm Option Chips */
 QPushButton[role="algoOption"] {
     background-color: #19202D;
-    color: #CBD5E1;
+    color: #F1F5F9;
     border: 1px solid #354259;
     border-radius: 7px;
     min-height: 28px;
     padding: 4px 8px;
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 700;
 }
 
 QPushButton[role="algoOption"]:hover {
@@ -464,11 +472,12 @@ QSlider::handle:horizontal:hover {
 QTableWidget {
     background-color: #19202D;
     alternate-background-color: #1F2838;
-    color: #F3F6FC;
+    color: #FFFFFF;
     gridline-color: #2F3C54;
     border: 1px solid #3D4C66;
     border-radius: 8px;
     font-size: 14px;
+    font-weight: 600;
     outline: none;
 }
 
@@ -484,9 +493,9 @@ QTableWidget::item:selected {
 
 QHeaderView::section {
     background-color: #273247;
-    color: #E2E8F0;
+    color: #FFFFFF;
     font-weight: 700;
-    font-size: 13px;
+    font-size: 14px;
     border: none;
     border-bottom: 2px solid #3D4D6B;
     border-right: 1px solid #334058;
@@ -502,9 +511,10 @@ QTextEdit#chainVisualizer {
     background-color: #161B26;
     border: 1px solid #36445C;
     border-radius: 8px;
-    color: #E2E8F0;
+    color: #FFFFFF;
     font-family: "Consolas", "Cascadia Code", monospace;
-    font-size: 13px;
+    font-size: 14px;
+    font-weight: 600;
     padding: 8px 10px;
 }
 
@@ -575,7 +585,7 @@ QLabel#statusBadge {
 QLabel#statusBadge[status="ready"] {
     background-color: #263145;
     border: 1px solid #3B4C68;
-    color: #CBD5E1;
+    color: #F8FAFC;
 }
 
 QLabel#statusBadge[status="changed"] {
@@ -603,8 +613,8 @@ QLabel#statusBadge[status="error"] {
 }
 
 QLabel#executedAlgoLabel {
-    color: #8A9BB3;
-    font-weight: 600;
+    color: #DCE6F4;
+    font-weight: 700;
     font-size: 14px;
 }
 
@@ -613,12 +623,13 @@ QLabel#executedAlgoLabel[state="running"] {
 }
 
 QLabel#executedAlgoLabel[state="done"] {
-    color: #F8FAFC;
+    color: #FFFFFF;
 }
 
 QLabel#explanationLabel {
-    color: #B0BDD0;
-    font-size: 13px;
+    color: #F1F5F9;
+    font-size: 14px;
+    font-weight: 600;
     padding-top: 4px;
 }
 
@@ -695,9 +706,10 @@ QSplitter::handle:hover {
 
 QStatusBar {
     background-color: #1D2432;
-    color: #B0BDD0;
+    color: #F1F5F9;
     border-top: 1px solid #354259;
-    font-size: 13px;
+    font-size: 14px;
+    font-weight: 600;
     padding: 4px 12px;
 }
 
@@ -716,7 +728,7 @@ QFrame#guideNotationBox {
 }
 
 QLabel#guideSidebarTitle {
-    color: #93A4BD;
+    color: #DCE6F4;
     font-size: 13px;
     font-weight: 700;
     letter-spacing: 0.8px;
@@ -724,15 +736,16 @@ QLabel#guideSidebarTitle {
 }
 
 QLabel#guideNotationText {
-    color: #93A4BD;
+    color: #F1F5F9;
     font-size: 13px;
+    font-weight: 600;
 }
 
 QPushButton#guideNavItem {
     text-align: left;
     padding: 10px 14px;
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 700;
 }
 
 QScrollArea#guideScroll,
@@ -753,23 +766,25 @@ QWidget#guideSidebarList {
 }
 
 QLabel#guideTitle {
-    color: #F8FAFC;
+    color: #FFFFFF;
     font-size: 28px;
     font-weight: 700;
 }
 
 QLabel#guideTagline {
-    color: #93A4BD;
+    color: #DCE6F4;
     font-size: 16px;
+    font-weight: 600;
 }
 
 QLabel#guideBadge {
     background-color: #19202D;
-    color: #DCE5F2;
+    color: #F8FAFC;
     border: 1px solid #354259;
     border-radius: 8px;
     padding: 10px 14px;
     font-size: 14px;
+    font-weight: 600;
 }
 
 QFrame#guideSection {
@@ -779,15 +794,16 @@ QFrame#guideSection {
 }
 
 QLabel#guideSectionLabel {
-    color: #38BDF8;
+    color: #7DD3FC;
     font-size: 13px;
     font-weight: 700;
     letter-spacing: 0.8px;
 }
 
 QLabel#guideBody {
-    color: #E2E8F0;
+    color: #FFFFFF;
     font-size: 16px;
+    font-weight: 600;
 }
 
 QFrame#guideVisualFrame {
@@ -798,19 +814,20 @@ QFrame#guideVisualFrame {
 }
 
 QLabel#guideImageCaption {
-    color: #B8C7DC;
+    color: #F1F5F9;
     font-size: 14px;
+    font-weight: 600;
     font-style: italic;
 }
 
 QPushButton#guidePseudoToggle {
     background-color: #19202D;
-    color: #38BDF8;
+    color: #7DD3FC;
     border: 1px solid #38BDF8;
     border-radius: 8px;
     padding: 9px 18px;
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 700;
 }
 
 QPushButton#guidePseudoToggle:hover {
@@ -825,24 +842,25 @@ QPushButton#guidePseudoToggle:checked {
 
 QPlainTextEdit#guidePseudo {
     background-color: #121722;
-    color: #DCE5F2;
+    color: #FFFFFF;
     border: 1px solid #2E3A50;
     border-radius: 8px;
     padding: 12px 14px;
     font-family: "Consolas", "Courier New", monospace;
     font-size: 15px;
+    font-weight: 600;
     selection-background-color: #2563EB;
 }
 
 QPushButton#guidePageNavBtn,
 QPushButton#guideZoomBtn {
     background-color: #263145;
-    color: #E2E8F0;
+    color: #FFFFFF;
     border: 1px solid #354259;
     border-radius: 8px;
     padding: 8px 20px;
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 700;
     min-width: 115px;
 }
 
@@ -860,20 +878,21 @@ QPushButton#guideZoomBtn:hover:enabled {
 
 QPushButton#guidePageNavBtn:disabled,
 QPushButton#guideZoomBtn:disabled {
-    color: #64748B;
+    color: #94A3B8;
     background-color: #19202D;
     border-color: #242E40;
 }
 
 QLabel#guidePageLabel,
 QLabel#guideZoomLabel {
-    color: #B0BDD0;
+    color: #FFFFFF;
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 700;
 }
 
 QLabel#guideZoomLabel {
-    color: #93A4BD;
+    color: #E2E8F0;
     font-size: 13px;
+    font-weight: 600;
 }
 

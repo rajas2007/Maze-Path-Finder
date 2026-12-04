@@ -175,6 +175,7 @@ void AlgorithmGuidePanel::applyZoom()
     const int pseudoFontPx = px(15, 11);
     QFont monoFont(QStringLiteral("Consolas"));
     monoFont.setStyleHint(QFont::Monospace);
+    monoFont.setWeight(QFont::DemiBold);
     monoFont.setPixelSize(pseudoFontPx);
     const int lineHeight = QFontMetrics(monoFont).lineSpacing();
 
@@ -200,19 +201,19 @@ void AlgorithmGuidePanel::applyZoom()
 
     // Dynamic size-only QSS rules cascade cleanly over theme.qss colors and borders
     setStyleSheet(QStringLiteral(
-        "QLabel#guideSidebarTitle { font-size: %1px; }\n"
-        "QLabel#guideNotationText { font-size: %2px; }\n"
-        "QPushButton#guideNavItem { font-size: %3px; padding: %4px %5px; }\n"
-        "QLabel#guideTitle { font-size: %6px; }\n"
-        "QLabel#guideTagline { font-size: %7px; }\n"
-        "QLabel#guideBadge { font-size: %8px; padding: %9px %10px; }\n"
-        "QLabel#guideSectionLabel { font-size: %11px; }\n"
-        "QLabel#guideBody { font-size: %12px; }\n"
-        "QLabel#guideImageCaption { font-size: %13px; }\n"
-        "QPushButton#guidePseudoToggle { font-size: %14px; padding: %15px %16px; }\n"
-        "QPlainTextEdit#guidePseudo { font-size: %17px; padding: %18px %19px; }\n"
-        "QPushButton#guidePageNavBtn { font-size: %20px; padding: %21px %22px; min-width: %23px; }\n"
-        "QLabel#guidePageLabel { font-size: %24px; }\n")
+        "QLabel#guideSidebarTitle { font-size: %1px; font-weight: 700; }\n"
+        "QLabel#guideNotationText { font-size: %2px; font-weight: 600; }\n"
+        "QPushButton#guideNavItem { font-size: %3px; font-weight: 600; padding: %4px %5px; }\n"
+        "QLabel#guideTitle { font-size: %6px; font-weight: 700; }\n"
+        "QLabel#guideTagline { font-size: %7px; font-weight: 600; }\n"
+        "QLabel#guideBadge { font-size: %8px; font-weight: 600; padding: %9px %10px; }\n"
+        "QLabel#guideSectionLabel { font-size: %11px; font-weight: 700; }\n"
+        "QLabel#guideBody { font-size: %12px; font-weight: 600; }\n"
+        "QLabel#guideImageCaption { font-size: %13px; font-weight: 600; }\n"
+        "QPushButton#guidePseudoToggle { font-size: %14px; font-weight: 700; padding: %15px %16px; }\n"
+        "QPlainTextEdit#guidePseudo { font-size: %17px; font-weight: 600; padding: %18px %19px; }\n"
+        "QPushButton#guidePageNavBtn { font-size: %20px; font-weight: 700; padding: %21px %22px; min-width: %23px; }\n"
+        "QLabel#guidePageLabel { font-size: %24px; font-weight: 700; }\n")
         .arg(px(13))
         .arg(px(13))
         .arg(px(14))

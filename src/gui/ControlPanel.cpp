@@ -3,6 +3,7 @@
 #include <QHBoxLayout>
 #include <QGridLayout>
 #include <QFrame>
+#include <QAbstractItemView>
 
 namespace {
 QFrame* createSectionCard(QWidget *parent, const QString &title, QVBoxLayout **outLayout)
@@ -105,6 +106,10 @@ ControlPanel::ControlPanel(QWidget *parent)
     QFrame *mazeCard = createSectionCard(this, "MAZE PRESET", &mazeLayout);
 
     mazePresetComboBox = new QComboBox(mazeCard);
+    mazePresetComboBox->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    mazePresetComboBox->setMinimumContentsLength(14);
+    mazePresetComboBox->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
+    mazePresetComboBox->view()->setMinimumWidth(335);
     mazePresetComboBox->addItem("Sample 7x7 Maze (Baseline)", 0);
     mazePresetComboBox->addItem("Cost Challenge 7x7 (Hazards)", 1);
     mazePresetComboBox->addItem("Open 8x8 Grid (Multi-Path)", 2);

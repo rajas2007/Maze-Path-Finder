@@ -1,5 +1,6 @@
 #include <QApplication>
 #include <QFile>
+#include <QFont>
 #include <QIcon>
 #include <QPalette>
 #include <QStyleFactory>
@@ -11,6 +12,10 @@ int main(int argc, char *argv[])
     app.setApplicationName("Maze Path Finder");
     app.setApplicationVersion("2.0.0");
     app.setWindowIcon(QIcon(QStringLiteral(":/images/logo.png")));
+
+    QFont appFont(QStringLiteral("Segoe UI"), 10, QFont::Medium);
+    appFont.setStyleStrategy(QFont::PreferAntialias);
+    app.setFont(appFont);
 
     if (QStyle *fusion = QStyleFactory::create("Fusion"))
     {

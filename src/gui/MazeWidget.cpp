@@ -254,9 +254,9 @@ void MazeWidget::paintEvent(QPaintEvent * /*event*/)
     // Coordinate ruler only in full canvas mode
     if (!compactMode)
     {
-        QFont rulerFont("Segoe UI", 9, QFont::DemiBold);
+        QFont rulerFont("Segoe UI", 10, QFont::Bold);
         painter.setFont(rulerFont);
-        painter.setPen(QColor(159, 176, 199));
+        painter.setPen(QColor(214, 226, 242));
         for (int c = 0; c < cols; ++c)
         {
             QRect colRect(startX + c * cellSize, startY - 24, cellSize, 16);
@@ -273,9 +273,9 @@ void MazeWidget::paintEvent(QPaintEvent * /*event*/)
     Point dst = maze.getDestination();
 
     int cellFontSize = compactMode ? std::clamp(cellSize / 3, 7, 10) : std::clamp(cellSize / 6, 10, 15);
-    int subFontSize = std::clamp(cellSize / 10, 8, 10);
+    int subFontSize = std::clamp(cellSize / 10, 8, 11);
     QFont cellFont("Segoe UI", cellFontSize, QFont::Bold);
-    QFont subFont("Segoe UI", subFontSize, QFont::DemiBold);
+    QFont subFont("Segoe UI", subFontSize, QFont::Bold);
     QFont badgeFont("Segoe UI", compactMode ? std::clamp(cellSize / 3, 7, 10) : std::clamp(cellSize / 5, 10, 15), QFont::Bold);
 
     qreal tileInset = (cellSize >= 44) ? 1.5 : 0.8;
@@ -377,7 +377,7 @@ void MazeWidget::paintEvent(QPaintEvent * /*event*/)
 
             if (isWall)
             {
-                painter.setPen(QColor(148, 163, 184));
+                painter.setPen(QColor(203, 213, 225));
                 painter.drawText(tileRect, Qt::AlignCenter, "#");
             }
             else
@@ -408,7 +408,7 @@ void MazeWidget::paintEvent(QPaintEvent * /*event*/)
                 {
                     // Legible vertex ID in top-left for normal cells
                     painter.setFont(subFont);
-                    painter.setPen(isVisited || isPath ? QColor(203, 213, 225) : QColor(148, 163, 184));
+                    painter.setPen(isVisited || isPath ? QColor(241, 245, 249) : QColor(210, 222, 240));
                     painter.drawText(tileRect.adjusted(5, 3, -2, -2), Qt::AlignTop | Qt::AlignLeft, QString::number(v));
                 }
 
