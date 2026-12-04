@@ -21,6 +21,8 @@
 #include "panels/StatisticsPanel.h"
 
 class QLabel;
+class QResizeEvent;
+class QScrollArea;
 class MainWindow : public QMainWindow
 {
     Q_OBJECT
@@ -49,6 +51,9 @@ private slots:
     void onWorkspaceTabChanged(int index);
     void onHelpClicked();
 
+protected:
+    void resizeEvent(QResizeEvent *event) override;
+
 private:
     // Core DSA Models
     Maze maze;
@@ -72,6 +77,8 @@ private:
     ControlPanel *controlPanel;
     ResultsPanel *resultsPanel;
     QLabel *gridInfoPill;
+    QScrollArea *leftRailScroll;
+    QScrollArea *resultsScroll;
 
     QTabWidget *tabWidget;
     ComparisonPanel *comparisonPanel;
@@ -81,6 +88,7 @@ private:
     AlgorithmGuidePanel *algorithmGuidePanel;
 
     void setupUi();
+    void updateSidebarWidths();
     void loadPreset(int presetIndex);
     void syncAllPanels();
     void syncMazeWidgetsMaze(const Maze &m);

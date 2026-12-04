@@ -109,6 +109,7 @@ ControlPanel::ControlPanel(QWidget *parent)
     mazePresetComboBox->addItem("Cost Challenge 7x7 (Hazards)", 1);
     mazePresetComboBox->addItem("Open 8x8 Grid (Multi-Path)", 2);
     mazePresetComboBox->addItem("Unsolvable Maze (Blocked)", 3);
+    mazePresetComboBox->addItem("Algorithm Showcase 9x9 (All 8 Compared)", 4);
     mazeLayout->addWidget(mazePresetComboBox);
     mainLayout->addWidget(mazeCard);
 

@@ -22,6 +22,11 @@ const QVector<AlgoGuide> &algorithmGuides()
                 "BFS counts moves, not terrain cost. It ignores Difficult and Hazard cells, so its "
                 "path can be cheaper in moves but costlier in weight (sample maze: 12 moves, cost 20)."
             ),
+            QStringLiteral(":/images/bfs.png"),
+            QStringLiteral(
+                "BFS expands nodes level by level (Level 1 -> Level 2 -> Level 3) using a FIFO queue, "
+                "ensuring the first time Goal G is reached it is at the shallowest level."
+            ),
             QStringLiteral(R"(BFS(source, destination):
   1. Create an empty queue; push source; mark source visited
   2. While the queue is not empty:
@@ -57,6 +62,11 @@ const QVector<AlgoGuide> &algorithmGuides()
                 "It uses terrain costs (Normal 1, Difficult 2, Hazard 5), so it will detour around "
                 "hazards when that is cheaper (sample maze: 16 moves, cost 18)."
             ),
+            QStringLiteral(":/images/dijkstra.png"),
+            QStringLiteral(
+                "Comparing weighted routes from node 1 to 9: Dijkstra tracks cumulative edge weights "
+                "and selects the lowest-cost path [1, 2, 3, 8, 9] with total cost 6."
+            ),
             QStringLiteral(R"(Dijkstra(source, destination):
   1. dist[all cells] = infinity; dist[source] = 0
   2. Push (0, source) into a min-heap
@@ -91,6 +101,11 @@ const QVector<AlgoGuide> &algorithmGuides()
                 "Its path is rarely the shortest or cheapest. It shows what happens when you don't "
                 "plan for optimality."
             ),
+            QStringLiteral(":/images/dfs.png"),
+            QStringLiteral(
+                "DFS follows one branch deeply (0 -> 1 -> 2 -> 3) using visited[] tracking and the "
+                "recursion call stack before backtracking to unvisited neighbors like 4."
+            ),
             QStringLiteral(R"(DFS(cell):
   1. Mark cell visited; add cell to current path
   2. If cell == destination: return FOUND
@@ -121,6 +136,11 @@ Start: DFS(source))")
             QStringLiteral(
                 "It finds the same minimum cost as Dijkstra (sample maze: cost 18) while visiting "
                 "fewer cells."
+            ),
+            QStringLiteral(":/images/astar.png"),
+            QStringLiteral(
+                "Guided by f = g + h, A* routes around blocked cells from Source to Target by pruning "
+                "less promising steps (marked with red crosses) at each decision."
             ),
             QStringLiteral(R"(AStar(source, destination):
   1. g[all] = infinity; g[source] = 0
@@ -157,6 +177,11 @@ Start: DFS(source))")
             QStringLiteral(
                 "It tends to visit very few cells, but its path cost can be higher than A* or Dijkstra."
             ),
+            QStringLiteral(":/images/greedy.png"),
+            QStringLiteral(
+                "At each step, Greedy Best-First picks only the frontier node with the smallest heuristic "
+                "h (choosing D with h = 5 over B and C) to follow A -> D -> G -> M."
+            ),
             QStringLiteral(R"(GreedyBestFirst(source, destination):
   1. Push source into a min-heap keyed by h(source); mark source visited
   2. While the heap is not empty:
@@ -187,6 +212,11 @@ Start: DFS(source))")
             QStringLiteral(
                 "It gives the same optimal cost as Dijkstra (sample maze: cost 18), but it does "
                 "much more work."
+            ),
+            QStringLiteral(":/images/bellman_ford.png"),
+            QStringLiteral(
+                "Bellman-Ford updates a Cost and Previous table by relaxing directed edges across "
+                "passes—supporting even negative edge weights that Dijkstra cannot handle."
             ),
             QStringLiteral(R"(BellmanFord(source, destination):
   1. dist[all] = infinity; dist[source] = 0
@@ -220,6 +250,11 @@ Start: DFS(source))")
             ),
             QStringLiteral(
                 "Same move count as BFS (sample maze: 12 moves), with many more repeated visits."
+            ),
+            QStringLiteral(":/images/iddfs.png"),
+            QStringLiteral(
+                "IDDFS performs depth-bounded searches up to a threshold before increasing the limit, "
+                "combining DFS's low stack memory with level-by-level completeness."
             ),
             QStringLiteral(R"(IDDFS(source, destination):
   1. For limit = 0, 1, 2, 3, ...:
@@ -257,6 +292,11 @@ DepthLimitedDFS(cell, depth, limit):
             ),
             QStringLiteral(
                 "Same move count as BFS (sample maze: 12 moves), usually with fewer cells visited."
+            ),
+            QStringLiteral(":/images/bidirectional_bfs.png"),
+            QStringLiteral(
+                "Two BFS frontiers expand simultaneously from start A and goal O and meet in the "
+                "middle at node H, covering far less area than a single-source search."
             ),
             QStringLiteral(R"(BidirectionalBFS(source, destination):
   1. Forward queue = [source]; Backward queue = [destination]

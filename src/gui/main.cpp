@@ -1,5 +1,6 @@
 #include <QApplication>
 #include <QFile>
+#include <QIcon>
 #include <QPalette>
 #include <QStyleFactory>
 #include "MainWindow.h"
@@ -7,8 +8,9 @@
 int main(int argc, char *argv[])
 {
     QApplication app(argc, argv);
-    app.setApplicationName("Maze Path Finder V2");
+    app.setApplicationName("Maze Path Finder");
     app.setApplicationVersion("2.0.0");
+    app.setWindowIcon(QIcon(QStringLiteral(":/images/logo.png")));
 
     if (QStyle *fusion = QStyleFactory::create("Fusion"))
     {

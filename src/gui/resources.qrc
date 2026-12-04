@@ -2,5 +2,14 @@
 <RCC version="1.0">
     <qresource prefix="/">
         <file>styles/theme.qss</file>
+        <file>images/logo.png</file>
+        <file>images/bfs.png</file>
+        <file>images/dfs.png</file>
+        <file>images/dijkstra.png</file>
+        <file>images/astar.png</file>
+        <file>images/greedy.png</file>
+        <file>images/bellman_ford.png</file>
+        <file>images/iddfs.png</file>
+        <file>images/bidirectional_bfs.png</file>
     </qresource>
 </RCC>

@@ -4,6 +4,7 @@
 #include "MazeTypes.h"
 
 #include <QList>
+#include <QPixmap>
 #include <QWidget>
 
 class QButtonGroup;
@@ -58,6 +59,8 @@ private:
     QList<QVBoxLayout *> sectionLayouts;
     QList<QPlainTextEdit *> pseudoEdits;
     QList<int> pseudoLineCounts;
+    QList<QLabel *> imageLabels;
+    QList<QPixmap> originalPixmaps;
 
     int m_zoomPercent;
 };

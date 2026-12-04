@@ -9,6 +9,7 @@
 #include <QHBoxLayout>
 #include <QKeySequence>
 #include <QLabel>
+#include <QPixmap>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QScrollArea>
@@ -128,13 +129,11 @@ void AlgorithmGuidePanel::setupZoomShortcuts()
         });
     };
 
-    // Support Ctrl + '+' / Ctrl + '=' (no Shift needed), Ctrl + '-', and Ctrl + '0'
-    addShortcut(QKeySequence(QKeySequence::ZoomIn), &AlgorithmGuidePanel::zoomIn);
+    // Distinct non-overlapping shortcuts for Ctrl++, Ctrl+=, Ctrl+-, Ctrl+_, Ctrl+0
+    addShortcut(QKeySequence(QStringLiteral("Ctrl++")), &AlgorithmGuidePanel::zoomIn);
     addShortcut(QKeySequence(QStringLiteral("Ctrl+=")), &AlgorithmGuidePanel::zoomIn);
-    addShortcut(QKeySequence(Qt::CTRL | Qt::Key_Plus), &AlgorithmGuidePanel::zoomIn);
-    addShortcut(QKeySequence(QKeySequence::ZoomOut), &AlgorithmGuidePanel::zoomOut);
     addShortcut(QKeySequence(QStringLiteral("Ctrl+-")), &AlgorithmGuidePanel::zoomOut);
-    addShortcut(QKeySequence(Qt::CTRL | Qt::Key_Minus), &AlgorithmGuidePanel::zoomOut);
+    addShortcut(QKeySequence(QStringLiteral("Ctrl+_")), &AlgorithmGuidePanel::zoomOut);
     addShortcut(QKeySequence(QStringLiteral("Ctrl+0")), &AlgorithmGuidePanel::resetZoom);
 
     installEventFilter(this);
@@ -188,6 +187,17 @@ void AlgorithmGuidePanel::applyZoom()
         pseudoEdits[i]->setMinimumHeight(idealHeight);
     }
 
+    const int maxImgW = qBound(400, px(640), 960);
+    const int maxImgH = qBound(210, px(310), 480);
+    for (int i = 0; i < imageLabels.size(); ++i)
+    {
+        if (!originalPixmaps[i].isNull())
+        {
+            imageLabels[i]->setPixmap(
+                originalPixmaps[i].scaled(maxImgW, maxImgH, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+        }
+    }
+
     // Dynamic size-only QSS rules cascade cleanly over theme.qss colors and borders
     setStyleSheet(QStringLiteral(
         "QLabel#guideSidebarTitle { font-size: %1px; }\n"
@@ -198,10 +208,11 @@ void AlgorithmGuidePanel::applyZoom()
         "QLabel#guideBadge { font-size: %8px; padding: %9px %10px; }\n"
         "QLabel#guideSectionLabel { font-size: %11px; }\n"
         "QLabel#guideBody { font-size: %12px; }\n"
-        "QPushButton#guidePseudoToggle { font-size: %13px; padding: %14px %15px; }\n"
-        "QPlainTextEdit#guidePseudo { font-size: %16px; padding: %17px %18px; }\n"
-        "QPushButton#guidePageNavBtn { font-size: %19px; padding: %20px %21px; min-width: %22px; }\n"
-        "QLabel#guidePageLabel { font-size: %23px; }\n")
+        "QLabel#guideImageCaption { font-size: %13px; }\n"
+        "QPushButton#guidePseudoToggle { font-size: %14px; padding: %15px %16px; }\n"
+        "QPlainTextEdit#guidePseudo { font-size: %17px; padding: %18px %19px; }\n"
+        "QPushButton#guidePageNavBtn { font-size: %20px; padding: %21px %22px; min-width: %23px; }\n"
+        "QLabel#guidePageLabel { font-size: %24px; }\n")
         .arg(px(13))
         .arg(px(13))
         .arg(px(14))
@@ -214,6 +225,7 @@ void AlgorithmGuidePanel::applyZoom()
         .arg(px(14, 8))
         .arg(px(13, 10))
         .arg(px(16, 12))
+        .arg(px(14, 11))
         .arg(px(14, 11))
         .arg(px(9, 6))
         .arg(px(18, 12))
@@ -451,7 +463,10 @@ QWidget *AlgorithmGuidePanel::createGuidePage(int index)
     }
     pageLayout->addLayout(badgeRow);
 
-    // 3. How it works
+    // 3 & 4. Side-by-side "How it works" + "On this maze"
+    auto *infoRow = new QHBoxLayout();
+    infoRow->setSpacing(12);
+
     auto *howCard = new QFrame(pageWidget);
     howCard->setObjectName(QStringLiteral("guideSection"));
     auto *howLayout = new QVBoxLayout(howCard);
@@ -465,13 +480,12 @@ QWidget *AlgorithmGuidePanel::createGuidePage(int index)
     auto *howBody = new QLabel(guide.howItWorks, howCard);
     howBody->setObjectName(QStringLiteral("guideBody"));
     howBody->setWordWrap(true);
+    howBody->setAlignment(Qt::AlignLeft | Qt::AlignTop);
     howBody->setTextInteractionFlags(Qt::TextSelectableByMouse);
 
     howLayout->addWidget(howHeader);
-    howLayout->addWidget(howBody);
-    pageLayout->addWidget(howCard);
+    howLayout->addWidget(howBody, 1);
 
-    // 4. On this maze
     auto *mazeCard = new QFrame(pageWidget);
     mazeCard->setObjectName(QStringLiteral("guideSection"));
     auto *mazeLayout = new QVBoxLayout(mazeCard);
@@ -485,13 +499,60 @@ QWidget *AlgorithmGuidePanel::createGuidePage(int index)
     auto *mazeBody = new QLabel(guide.onThisMaze, mazeCard);
     mazeBody->setObjectName(QStringLiteral("guideBody"));
     mazeBody->setWordWrap(true);
+    mazeBody->setAlignment(Qt::AlignLeft | Qt::AlignTop);
     mazeBody->setTextInteractionFlags(Qt::TextSelectableByMouse);
 
     mazeLayout->addWidget(mazeHeader);
-    mazeLayout->addWidget(mazeBody);
-    pageLayout->addWidget(mazeCard);
+    mazeLayout->addWidget(mazeBody, 1);
 
-    // 5. Show/Hide Pseudocode toggle + QPlainTextEdit
+    infoRow->addWidget(howCard, 3);
+    infoRow->addWidget(mazeCard, 2);
+    pageLayout->addLayout(infoRow);
+
+    // 5. Visual Diagram + Short Image Description
+    auto *visualCard = new QFrame(pageWidget);
+    visualCard->setObjectName(QStringLiteral("guideSection"));
+    auto *visualLayout = new QVBoxLayout(visualCard);
+    visualLayout->setContentsMargins(18, 16, 18, 16);
+    visualLayout->setSpacing(10);
+    sectionLayouts.append(visualLayout);
+
+    auto *visualHeader = new QLabel(QStringLiteral("VISUAL DIAGRAM"), visualCard);
+    visualHeader->setObjectName(QStringLiteral("guideSectionLabel"));
+    visualLayout->addWidget(visualHeader);
+
+    auto *frameCenterRow = new QHBoxLayout();
+    frameCenterRow->addStretch(1);
+
+    auto *visualFrame = new QFrame(visualCard);
+    visualFrame->setObjectName(QStringLiteral("guideVisualFrame"));
+    auto *visualFrameLayout = new QVBoxLayout(visualFrame);
+    visualFrameLayout->setContentsMargins(10, 10, 10, 10);
+
+    auto *lblImage = new QLabel(visualFrame);
+    lblImage->setAlignment(Qt::AlignCenter);
+    QPixmap pix(guide.imagePath);
+    originalPixmaps.append(pix);
+    imageLabels.append(lblImage);
+    if (!pix.isNull())
+    {
+        lblImage->setPixmap(pix.scaled(640, 310, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+    }
+    visualFrameLayout->addWidget(lblImage);
+    frameCenterRow->addWidget(visualFrame);
+    frameCenterRow->addStretch(1);
+    visualLayout->addLayout(frameCenterRow);
+
+    auto *lblCaption = new QLabel(guide.imageCaption, visualCard);
+    lblCaption->setObjectName(QStringLiteral("guideImageCaption"));
+    lblCaption->setWordWrap(true);
+    lblCaption->setAlignment(Qt::AlignCenter);
+    lblCaption->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    visualLayout->addWidget(lblCaption);
+
+    pageLayout->addWidget(visualCard);
+
+    // 6. Show/Hide Pseudocode toggle + QPlainTextEdit
     auto *pseudoToggleRow = new QHBoxLayout();
     auto *btnPseudoToggle = new QPushButton(QStringLiteral("Show Pseudocode"), pageWidget);
     btnPseudoToggle->setObjectName(QStringLiteral("guidePseudoToggle"));

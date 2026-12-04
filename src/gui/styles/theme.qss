@@ -45,12 +45,8 @@ QFrame#headerBanner {
 }
 
 QLabel#brandBadge {
-    background-color: #2563EB;
-    color: #FFFFFF;
-    border: 1px solid #60A5FA;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 800;
+    background-color: transparent;
+    border: none;
 }
 
 QLabel#appTitle {
@@ -792,6 +788,19 @@ QLabel#guideSectionLabel {
 QLabel#guideBody {
     color: #E2E8F0;
     font-size: 16px;
+}
+
+QFrame#guideVisualFrame {
+    background-color: #F8FAFC;
+    border: 1px solid #354259;
+    border-radius: 8px;
+    padding: 10px;
+}
+
+QLabel#guideImageCaption {
+    color: #B8C7DC;
+    font-size: 14px;
+    font-style: italic;
 }
 
 QPushButton#guidePseudoToggle {

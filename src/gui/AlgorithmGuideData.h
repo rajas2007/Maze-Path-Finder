@@ -18,6 +18,8 @@ struct AlgoGuide
     QString spaceComplexity;
     QString howItWorks;
     QString onThisMaze;
+    QString imagePath;
+    QString imageCaption;
     QString pseudocode;
 };
 

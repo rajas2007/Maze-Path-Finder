@@ -8,6 +8,9 @@
 #include <QPushButton>
 #include <QFrame>
 #include <QScrollArea>
+#include <QResizeEvent>
+#include <QIcon>
+#include <QPixmap>
 #include <QTabBar>
 
 MainWindow::MainWindow(QWidget *parent)
@@ -40,7 +43,8 @@ MainWindow::~MainWindow()
 
 void MainWindow::setupUi()
 {
-    setWindowTitle("Maze Path Finder & Rescue Planning System V2 — Pathfinding Studio");
+    setWindowTitle("Maze Path Finder — Pathfinding Studio");
+    setWindowIcon(QIcon(QStringLiteral(":/images/logo.png")));
     resize(1400, 900);
     setMinimumSize(1120, 720);
 
@@ -58,16 +62,21 @@ void MainWindow::setupUi()
     headerLayout->setContentsMargins(16, 10, 16, 10);
     headerLayout->setSpacing(12);
 
-    QLabel *brandBadge = new QLabel("MP", headerBanner);
+    QLabel *brandBadge = new QLabel(headerBanner);
     brandBadge->setObjectName("brandBadge");
-    brandBadge->setFixedSize(32, 32);
+    brandBadge->setFixedSize(40, 40);
     brandBadge->setAlignment(Qt::AlignCenter);
+    QPixmap logoPix(QStringLiteral(":/images/logo.png"));
+    if (!logoPix.isNull())
+    {
+        brandBadge->setPixmap(logoPix.scaled(40, 40, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+    }
     headerLayout->addWidget(brandBadge);
 
     QVBoxLayout *titleCol = new QVBoxLayout();
     titleCol->setContentsMargins(0, 0, 0, 0);
     titleCol->setSpacing(1);
-    QLabel *titleLabel = new QLabel("Maze Path Finder & Rescue Planning System", headerBanner);
+    QLabel *titleLabel = new QLabel("Maze Path Finder", headerBanner);
     titleLabel->setObjectName("appTitle");
     QLabel *subLabel = new QLabel("Pathfinding & Data Structures Studio  |  C++17 & Qt5", headerBanner);
     subLabel->setObjectName("appSubtitle");
@@ -142,7 +151,8 @@ void MainWindow::setupUi()
     leftRailLayout->addWidget(miniMazeCard);
     leftRailLayout->addStretch();
 
-    bodyLayout->addWidget(wrapSidebar(bodyWidget, leftRailContainer, 326));
+    leftRailScroll = wrapSidebar(bodyWidget, leftRailContainer, 350);
+    bodyLayout->addWidget(leftRailScroll);
 
     tabWidget = new QTabWidget(bodyWidget);
     QFont tabFont("Segoe UI", 11);
@@ -162,7 +172,8 @@ void MainWindow::setupUi()
     mazeTabLayout->addWidget(mazeWidget, 1);
 
     resultsPanel = new ResultsPanel(mazeTab);
-    mazeTabLayout->addWidget(wrapSidebar(mazeTab, resultsPanel, 330));
+    resultsScroll = wrapSidebar(mazeTab, resultsPanel, 360);
+    mazeTabLayout->addWidget(resultsScroll);
 
     tabWidget->addTab(mazeTab, "Maze");
 
@@ -213,6 +224,34 @@ void MainWindow::setupUi()
                 algorithmGuidePanel->showAlgorithm(algo);
             });
     connect(historyPanel, &HistoryPanel::replayRouteRequested, this, &MainWindow::onReplayRouteFromHistory);
+
+    updateSidebarWidths();
+}
+
+void MainWindow::resizeEvent(QResizeEvent *event)
+{
+    QMainWindow::resizeEvent(event);
+    updateSidebarWidths();
+}
+
+void MainWindow::updateSidebarWidths()
+{
+    if (!tabWidget || !leftRailScroll || !resultsScroll)
+        return;
+
+    if (tabWidget->currentIndex() != 0)
+    {
+        leftRailScroll->setFixedWidth(326);
+        return;
+    }
+
+    const int estimatedMazeH = qMax(420, height() - 200);
+    const int availSide = (width() - estimatedMazeH - 64) / 2;
+    const int leftW = qBound(340, availSide, 430);
+    const int rightW = qBound(350, availSide + 15, 450);
+
+    leftRailScroll->setFixedWidth(leftW);
+    resultsScroll->setFixedWidth(rightW);
 }
 
 void MainWindow::loadPreset(int presetIndex)
@@ -268,6 +307,27 @@ void MainWindow::loadPreset(int presetIndex)
         grid[5][4] = 1;
         grid[4][4] = 1;
         maze.setGrid(grid, {0, 0}, {5, 5});
+    }
+    else if (presetIndex == 4)
+    {
+        // 9x9 showcase map engineered to separate all 8 algorithms clearly:
+        // - Center 5-hazard bridge (6 moves, cost 26): lures Greedy (7 explored)
+        //   and reveals BFS (41 explored) vs Bidirectional BFS (20 explored) vs IDDFS.
+        // - Upper/lower detours (10 moves, cost 10): A* explores 14 cells vs
+        //   Dijkstra's 57 cells & Bellman-Ford's edge passes; DFS winds 36 moves.
+        maze = Maze(9, 9);
+        std::vector<std::vector<int>> grid = {
+            {0, 0, 0, 0, 0, 0, 0, 0, 0},
+            {0, 0, 0, 1, 0, 1, 0, 0, 0},
+            {0, 0, 0, 0, 0, 0, 0, 0, 0},
+            {0, 0, 1, 1, 1, 1, 1, 0, 0},
+            {0, 2, 7, 7, 7, 7, 7, 3, 0},
+            {0, 0, 1, 1, 1, 1, 1, 0, 0},
+            {0, 0, 0, 6, 6, 6, 0, 0, 0},
+            {0, 0, 0, 0, 0, 0, 0, 0, 0},
+            {0, 0, 0, 0, 0, 0, 0, 0, 0}
+        };
+        maze.setGrid(grid, {4, 1}, {4, 7});
     }
 
     graph.buildGraph(maze);
@@ -402,6 +462,8 @@ void MainWindow::onWorkspaceTabChanged(int index)
     {
         algorithmGuidePanel->showAlgorithm(controlPanel->getSelectedAlgorithm());
     }
+
+    updateSidebarWidths();
 }
 
 void MainWindow::onRunRequested()
